@@ -4,7 +4,7 @@
 @media(max-width:560px){#grid{gap:10px}article b{padding:10px;font-size:14px}#about{display:block;padding:24px 0}#avatar{width:75px;float:left;margin:0 16px 14px 0}h1 span{display:block;margin:0}#about p{clear:both}#filters button{padding:5px 10px}main{padding:0 15px}}
 button:focus-visible,a:focus-visible,input:focus,textarea:focus{outline:2px solid #666;outline-offset:2px}nav{min-width:215px}nav button:hover,.action:hover{background:#ddd;color:#222}#filters button:hover{border-color:#666}dialog>button:hover{background:#eee}</style>
 <header><div><b>ポートフォリオ<small></small></b><button id="menu" aria-label="メニュー" aria-expanded="false">☰</button><nav hidden><a href="#about">自己紹介</a><a href="#works">作品一覧</a></nav></div></header>
-<main><section id="about" aria-label="自己紹介"><div id="avatar"></div><div><h1></h1><p></p></div></section>
+<main><section id="about" aria-label="自己紹介"><div id="avatar"></div><div><h1></h1><p></p><section id="extra"></section></div></section>
 <section id="works"><h2><span id="listTitle">作品一覧</span></h2><div id="filters"></div><div id="grid"></div></section><footer></footer></main>
 <dialog><button aria-label="閉じる">×</button><section></section></dialog>
 <script>
@@ -28,7 +28,7 @@ const items=[
 nav button{display:block;background:white;width:100%;text-align:left;padding:9px 24px;color:inherit}
 #about>div:last-child{min-width:0;flex:1}#about .action{margin-top:12px}
 #avatar img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-article img{display:block;width:100%;aspect-ratio:400/260;object-fit:cover}
+article img{display:block;width:100%;height:auto;object-fit:contain}
 dialog img{display:block;max-height:58vh;width:100%;object-fit:contain;background:#ffffff}
 dialog section button{position:static;width:auto;height:auto}
 dialog section{overflow-wrap:anywhere}
@@ -54,6 +54,19 @@ article .grip:hover{background:white}article.moving{opacity:.3}article.drop{outl
 article.ghost{position:fixed;top:0;left:0;pointer-events:none;z-index:50;opacity:.9;box-shadow:0 10px 30px #0002}
 figure.crop{width:min(180px,60vw);margin-bottom:6px}figure.crop canvas{display:block;border-radius:50%;width:100%;touch-action:none;cursor:move;background:#eee}
 .zoom{text-align:center}.zoom label{display:flex;align-items:center;justify-content:center;gap:8px;margin:5px 0}.zoom input{width:55%;accent-color:#777;padding:0;margin:0}.zoom button{font-size:13px;padding:4px 10px}
+
+#grid{align-items:start}
+body{font-size:14px}header div{height:65px}h1{font-size:20px}h2{font-size:16px}h1 span,small,footer,article small{font-size:11px}
+article b,dialog p,#about p,form label,nav a{font-size:13px}
+button.action,nav button,#filters button,#works h2 button,form h3,.zoom button{font-size:12px}
+#extra h3{font-size:12px;color:#666;margin:14px 0 3px}
+#extra p{margin:0}#extra a{display:inline-block;padding:2px 0;margin-right:15px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#links>section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin:10px 0}
+#links input{margin:0;grid-column:1;min-width:0}
+#links button{grid-column:2;grid-row:1/3;align-self:center}
+form select{font:inherit;width:100%;padding:10px;border:1px solid #ddd;background:white;color:#333;border-radius:10px;margin-top:5px}
+form input,form textarea,form select{font-size:14px}
+@media(max-width:600px){form input,form textarea,form select{font-size:16px}#works h2{font-size:15px}#about p,article b,#extra a{font-size:12px}}
 form h3{font-size:15px;margin:20px 0 4px}
 @media(max-width:440px){#works h2 button{font-size:13px;padding:7px 9px}form{padding:18px}}
 </style>
@@ -72,11 +85,34 @@ function picture(el,id){
  else{const img=new Image();img.src=id;img.alt='';el.replaceChildren(img)}
 }
 function categories(s){return [...new Set([...(Array.isArray(s.categories)?s.categories:[]),...s.works.map(w=>w[1])].filter(k=>typeof k==='string'&&k&&k!=='すべて'))]}
+function urlFor(value){
+ try{
+ const u=new URL(value)
+ return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null
+ }catch{return null}
+}
+function linkList(s){
+ return Array.isArray(s.links)?s.links.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string'&&urlFor(x[1])):[]
+}
+function showInfo(){
+ const area=$('#extra');area.replaceChildren()
+ function heading(text){const h=document.createElement('h3');h.textContent=text;area.append(h)}
+ if(typeof state.news==='string'&&state.news.trim()){
+ heading('近況');const p=document.createElement('p');p.textContent=state.news;area.append(p)
+ }
+ const links=linkList(state)
+ if(links.length){
+ heading('リンク集')
+ for(const [label,url] of links){
+ const a=document.createElement('a');a.href=urlFor(url);a.target='_blank';a.rel='noopener noreferrer';a.textContent=label||new URL(url).hostname;area.append(a)
+ }
+ }
+}
 function render(type='すべて'){
  const [name,role,bio,avatar]=state.profile
  document.title=name+'｜ポートフォリオ'
  picture($('#avatar'),avatar);$('h1').textContent=name
- let span=document.createElement('span');span.textContent=role;$('h1').append(span);$('#about p').textContent=bio
+ let span=document.createElement('span');span.textContent=role;$('h1').append(span);$('#about p').textContent=bio;showInfo()
  $('header small').textContent=state.works.length+'件の作品'
  $('footer').textContent=name+'　/　ポートフォリオ'
  $('#listTitle').textContent=$('nav a:last-of-type').textContent=state.heading||'作品一覧'
@@ -88,19 +124,19 @@ function render(type='すべて'){
  state.works.forEach(([title,kind,desc,art],i)=>{
  if(filter!=='すべて'&&kind!==filter)return
  const a=document.createElement('article'),b=button('',()=>detail(i));b.className='';picture(b,art)
- let label=document.createElement('b'),meta=document.createElement('small');label.textContent=title;meta.textContent=kind;label.append(meta);b.append(label);a.append(b);$('#grid').append(a)})
+ let label=document.createElement('b'),meta=document.createElement('small');label.textContent=title;meta.textContent=kind;label.append(meta);if(title||kind)b.append(label);b.setAttribute('aria-label',title||kind||'作品 '+(i+1));a.append(b);$('#grid').append(a)})
  
  if(state.works.length&&!$('#grid').children.length)$('#grid').innerHTML='<small>このカテゴリにはまだ作品がありません。</small>';if(!state.works.length)$('#grid').innerHTML='<small>まだ作品はありません。</small>'
 }
 function detail(i){
  const [title,kind,desc,art]=state.works[i]
- display(title,'<section></section><div><small></small><h2></h2><p></p><aside></aside></div>')
+ display(title||'作品','<section></section><div><small></small><h2></h2><p></p><aside></aside></div>')
  picture(panel.firstChild,art);$('dialog small').textContent=kind;$('dialog h2').textContent=title;$('dialog p').textContent=desc
 
 }
 
 closeBtn.onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
- state={"profile":["にゃこ","イラスト・デザイン","こんにちは、にゃこです。猫と喫茶店と、夕暮れの空が好きです。\n日々の小さな楽しみを、絵やロゴにしています。",0],"works":[["月の帰り道","イラスト","細い月が出る頃、丘の上でひと休みする猫。空の紫を重ねて、夜が少しずつ近づく時間を描きました。",1],["喫茶しろねこ","ロゴ","架空の喫茶店のロゴ。カップのふちから顔を出す白猫を、看板にもカップにも似合う太い線で描きました。",2],["春のひと束","イラスト","少しずつ向きの違う花を束ねました。葉っぱの間からのぞくミント色も、絵の一部です。",3],["ねこの休日","アイコン","ひなたでのんびり過ごす猫のアイコン。小さく表示しても表情が伝わるように、目と口の間隔を調整しました。",4]]};
+ state={"news":"","links":[],"profile":["にゃこ","イラスト・デザイン","こんにちは、にゃこです。猫と喫茶店と、夕暮れの空が好きです。\n日々の小さな楽しみを、絵やロゴにしています。",0],"works":[["月の帰り道","イラスト","細い月が出る頃、丘の上でひと休みする猫。空の紫を重ねて、夜が少しずつ近づく時間を描きました。",1],["喫茶しろねこ","ロゴ","架空の喫茶店のロゴ。カップのふちから顔を出す白猫を、看板にもカップにも似合う太い線で描きました。",2],["春のひと束","イラスト","少しずつ向きの違う花を束ねました。葉っぱの間からのぞくミント色も、絵の一部です。",3],["ねこの休日","アイコン","ひなたでのんびり過ごす猫のアイコン。小さく表示しても表情が伝わるように、目と口の間隔を調整しました。",4]]};
 render()
 </script></html>
