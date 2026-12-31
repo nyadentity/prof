@@ -91,7 +91,7 @@ header nav a+button.action,header nav button.action:nth-last-of-type(2){margin-t
 header nav a+button.action::before,header nav button.action:nth-last-of-type(2)::before{content:"";position:absolute;top:-5px;left:14px;right:14px;height:1px;background:#ededed}
 @media(hover:hover){header nav a:hover,header nav button.action:hover{background:#f6f6f6;filter:none}}
 header nav a:active,header nav button.action:active{background:#efefef;filter:none}
-</style>
+form #title,form select[aria-label="カテゴリ"]{font-family:inherit;font-size:14px;font-weight:400;line-height:1.4;height:40px;padding:9px;color:inherit}@media(max-width:600px){form #title,form select[aria-label="カテゴリ"]{font-size:16px;height:44px}}</style>
 <script>
 const key='folio.editor.v1:'+location.pathname, stock=[$('#avatar').innerHTML,...items.map(i=>i[3])]
 let state={profile:['にゃこ','イラスト・デザイン',$('#about p').innerHTML.replace('<br>','\n'),0],works:items.map((x,i)=>[...x.slice(0,3),i+1])},filter='すべて',db, busy=false
@@ -286,7 +286,7 @@ async function commit(next,type){
  if(db)await new Promise((ok,no)=>{let tx=db.transaction('data','readwrite');tx.oncomplete=ok;tx.onabort=no;tx.objectStore('data').put(next,key)})
  else localStorage.setItem(key,JSON.stringify(next))
  state=next;modal.close();render(type)
- }catch(e){alert('保存できませんでした。ブラウザの保存設定と空き容量を確認してください。')}
+ }catch(e){alert('保存できませんでした。'+(e?.name||e?.target?.error?.name||'保存設定と空き容量を確認してください。'))}
  finally{lock(false)}
 }
 async function convert(file,profile){
@@ -358,7 +358,8 @@ function edit(i){
  const works=state.works.slice();if(add)works.unshift(entry);else works[i]=entry
  commit({...state,works,categories:categories({...state,categories:categories(state),works})},add||filter!==r?'すべて':filter)}
 }
-async function backup(){
+function backup(){return portable(saveBackup)}
+async function saveBackup(state){
  const now=new Date(),pad=n=>String(n).padStart(2,'0')
  const name='portfolio-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())
  const json=JSON.stringify(state)
@@ -388,7 +389,7 @@ async function backup(){
  $('aside').append(button('閉じる',()=>modal.close()),button('ダウンロード',download,'save'))
 }
 function validate(data){
- const valid=x=>Array.isArray(x)&&x.length===4&&x.slice(0,3).every(y=>typeof y==='string')&&((Number.isInteger(x[3])&&!!stock[x[3]])||(typeof x[3]==='string'&&/^data:image\/(webp|png|jpeg);base64,[a-z0-9+/=]+$/i.test(x[3])))
+ const valid=x=>Array.isArray(x)&&x.length===4&&x.slice(0,3).every(y=>typeof y==='string')&&(remoteImage(x[3])||(Number.isInteger(x[3])&&!!stock[x[3]])||(typeof x[3]==='string'&&/^data:image\/(webp|png|jpeg);base64,[a-z0-9+/=]+$/i.test(x[3])))
  if(!valid(data.profile)||!data.profile[0].trim()||!Array.isArray(data.works)||!data.works.every(valid))throw Error()
 
  if(data.categories&&(!Array.isArray(data.categories)||data.categories.some(k=>typeof k!=='string')))throw Error()
@@ -422,7 +423,8 @@ function buildPublic(state){
  const safe=JSON.stringify({news:typeof state.news==='string'?state.news:'',links:state.links||[],heading:state.heading,allName:state.allName,categories:state.categories,profile:state.profile.slice(0,4),works:state.works.map(w=>w.slice(0,4))}).replaceAll('<','\\u003c') 
  return template.replace('/*PAYLOAD*/',()=> 'state='+safe+';')
 }
-function downloadPublic(){
+function downloadPublic(){return portable(savePublic)}
+function savePublic(state){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([buildPublic(state)],{type:'text/html;charset=utf-8'}))
  a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
@@ -445,27 +447,108 @@ function encodePage(html){
  for(let i=0;i<bytes.length;i+=24576)chunks.push(btoa(String.fromCharCode(...bytes.subarray(i,i+24576))))
  return chunks.join('')
 }
-async function updatePage(config,token,html){
+const remoteImage=v=>typeof v==='string'&&/^images\/[a-f0-9]{64}\.(png|webp|jpeg)$/.test(v)
+const embedded=v=>typeof v==='string'&&/^data:image\/(png|webp|jpeg);base64,/.test(v)
+function copyRows(s){return {...s,profile:s.profile.slice(),works:s.works.map(w=>w.slice())}}
+function rows(s){return [s.profile,...s.works]}
+async function imagePath(data){
+ const raw=atob(data.split(',')[1]),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0))
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+ return 'images/'+Array.from(hash,v=>v.toString(16).padStart(2,'0')).join('')+'.'+data.slice(11,data.indexOf(';'))
+}
+async function readImage(path){
+ if(!remoteImage(path))throw Error('画像の保存先が不正です。')
+ const r=await fetch('./'+path,{redirect:'error',cache:'no-store'})
+ if(!r.ok)throw Error('公開画像を読み込めません。Pages の反映後に再度お試しください。')
+ const blob=await r.blob()
+ const data=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(blob.slice(0,blob.size,'image/'+path.split('.').pop()))})
+ if(await imagePath(data)!==path)throw Error('公開画像が一致しません。')
+ return data
+}
+async function portable(save){
+ const draft=copyRows(state),refs=rows(draft).filter(r=>remoteImage(r[3]))
+ if(!refs.length)return save(draft)
+ display('画像を準備','<div><h2>画像を準備中</h2><p></p><aside></aside></div>')
+ const msg=$('dialog p'),buttons=$('aside')
+ try{
+ for(const [i,row] of refs.entries()){
+ if(!msg.isConnected)return
+ msg.textContent=(i+1)+' / '+refs.length+' 枚';row[3]=await readImage(row[3])
+ }
+ if(!msg.isConnected)return
+ msg.textContent='全画像を読み込みました。'
+ buttons.append(button('保存する',()=>{modal.close();save(draft)},'save'))
+ }catch{msg.textContent='画像を取得できません。通信環境と公開ページを確認してください。'}
+}
+function compact(){
+ display('端末の容量を節約','<div><h2>端末の容量を節約</h2><p>公開先と内容が一致する画像だけをURLに置き換えます。未公開の画像とアイコン調整用の元画像は残ります。画像の表示には通信が必要です。先にバックアップを保存してください。</p><small></small><aside></aside></div>')
+ const run=button('確認して軽量化',async()=>{
+ const msg=$('dialog small'),draft=copyRows(state)
+ let count=0
+ lock(true)
+ try{
+ const live=await liveData(),paths=new Set(rows(live).map(x=>x[3]).filter(remoteImage))
+ for(const row of rows(draft)){
+ if(!embedded(row[3]))continue
+ const path=await imagePath(row[3])
+ if(!paths.has(path))continue
+ msg.textContent='画像を確認中… '+(count+1)
+ await readImage(path);row[3]=path;count++
+ }
+ if(!count){msg.textContent='対象がありません。新版で公開し、Pages の反映後にお試しください。';return}
+ lock(false);await commit(draft,filter)
+ if(state===draft)alert(count+'枚を公開画像への参照に変更しました。')
+ }catch{msg.textContent='公開画像を確認できなかったため変更しませんでした。'}
+ finally{lock(false)}
+ },'save')
+ $('aside').append(button('閉じる',()=>modal.close()),run)
+}
+async function updatePage(config,token,s,progress=()=>{}){
  const {repo,branch,folder}=config
- const path=(folder?folder+'/':'')+'index.html'
- const endpoint='https://api.github.com/repos/'+repo+'/contents/'+path
- const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github.object+json'}
- const opts={headers,redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}
- const info=await fetch(endpoint+'?ref='+encodeURIComponent(branch),opts)
- if(!info.ok)throw Error(info.status===401?'トークンが無効か期限切れです。':'公開先の index.html を確認できません。リポジトリ、ブランチ、フォルダと権限を確認してください。')
- const meta=await info.json()
- if(meta.type!=='file'||!meta.sha||meta.path!==path)throw Error('公開先を確認できません。')
- if(meta.size>100000000)throw Error('既存ファイルが大きすぎます。')
- const result=await fetch(endpoint,{...opts,method:'PUT',headers:{...headers,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'ポートフォリオを更新',branch,sha:meta.sha,content:encodePage(html)})})
- if(!result.ok)throw Error(result.status===409?'他の更新と競合しました。公開状況を確認してください。':result.status===403?'書き込み権限とブランチ保護を確認してください。':'更新できませんでした（HTTP '+result.status+'）。公開先、権限、画像の容量を確認してください。')
- return (await result.json()).commit.sha
+ if(!['','docs'].includes(folder))throw Error('公開フォルダを確認してください。')
+ const base='https://api.github.com/repos/'+repo+'/git/'
+ async function api(path,body,method=body?'POST':'GET'){
+ const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'},redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:body?JSON.stringify(body):undefined})
+ if(!r.ok)throw Error(r.status===401?'トークンを確認してください。':r.status===403?'書き込み権限とAPIの利用制限を確認してください。':r.status===409||r.status===422?'更新が競合したか、ブランチが保護されています。公開状況を確認してください。':'GitHubの公開先を確認してください（HTTP '+r.status+'）。')
+ return r.json()
+ }
+ const ref='heads/'+branch.split('/').map(encodeURIComponent).join('/')
+ const head=(await api('ref/'+ref)).object.sha
+ const root=(await api('commits/'+head)).tree.sha
+ async function list(sha){const t=await api('trees/'+sha);if(t.truncated)throw Error('ファイルが多すぎます。');return t.tree}
+ let files=await list(root)
+ if(folder){const dir=files.find(x=>x.type==='tree'&&x.path===folder);files=dir?await list(dir.sha):[]}
+ if(!files.some(f=>f.type==='blob'&&f.path==='index.html'))throw Error('公開先の index.html が見つかりません。')
+ const dir=files.find(f=>f.path==='images')
+ if(dir&&dir.type!=='tree')throw Error('images という名前のファイルがあります。')
+ const known=new Set(dir?(await list(dir.sha)).filter(x=>x.type==='blob').map(x=>'images/'+x.path):[])
+ const prefix=folder?folder+'/':'',tree=[],draft=copyRows(s)
+ const add=(path,sha)=>tree.push({path:prefix+path,mode:'100644',type:'blob',sha})
+ for(const [i,row] of rows(draft).entries()){
+ const data=row[3]
+ if(Number.isInteger(data))continue
+ if(!remoteImage(data)&&!embedded(data))throw Error('画像形式を確認してください。')
+ progress('画像を確認中 '+(i+1)+' / '+(draft.works.length+1))
+ const path=remoteImage(data)?data:await imagePath(data)
+ row[3]=path
+ if(known.has(path))continue
+ const src=remoteImage(data)?await readImage(path):data
+ const blob=await api('blobs',{encoding:'base64',content:src.split(',')[1]})
+ add(path,blob.sha);known.add(path)
+ }
+ progress('公開ページを更新中…')
+ add('index.html',(await api('blobs',{encoding:'base64',content:encodePage(buildPublic(draft))})).sha)
+ const next=await api('trees',{base_tree:root,tree})
+ const commit=await api('commits',{message:'ポートフォリオと画像を更新',tree:next.sha,parents:[head]})
+ await api('refs/'+ref,{sha:commit.sha,force:false},'PATCH')
+ return commit.sha
 }
 function ghPublish(){
  if(location.protocol!=='https:'){
  display('GitHubに公開','<div><h2>GitHubに公開</h2><p>この機能は、GitHub Pages に設置した HTTPS の edit.html から利用できます。</p></div>');return
  }
  const cfg=ghDefaults()
- display('GitHubに公開','<form id="ghForm"><h2>GitHubに公開</h2><p>保存済みのプロフィールと全作品を公開します。現在の公開ファイルは上書きされます。</p><label>リポジトリ（所有者名/リポジトリ名）<input id="repo" required autocapitalize="none" spellcheck="false" placeholder="name/portfolio"></label><label>公開ブランチ<input id="branch" required autocapitalize="none" spellcheck="false"></label><label>公開フォルダ<select id="folder"><option value="">ルート（/）</option><option value="docs">/docs</option></select></label><section id="auth"></section><p id="target"></p><small id="notice" role="status"></small><aside></aside></form>')
+ display('GitHubに公開','<form id="ghForm"><h2>GitHubに公開</h2><p>保存済みのプロフィールと全作品を公開します。画像は images フォルダに個別保存し、index.html を更新します。以前の画像は自動削除されません。</p><label>リポジトリ（所有者名/リポジトリ名）<input id="repo" required autocapitalize="none" spellcheck="false" placeholder="name/portfolio"></label><label>公開ブランチ<input id="branch" required autocapitalize="none" spellcheck="false"></label><label>公開フォルダ<select id="folder"><option value="">ルート（/）</option><option value="docs">/docs</option></select></label><section id="auth"></section><p id="target"></p><small id="notice" role="status"></small><aside></aside></form>')
  const form=$('#ghForm'),repo=$('#repo'),branch=$('#branch'),folder=$('#folder'),auth=$('#auth'),notice=$('#notice')
  repo.value=cfg.repo;branch.value=cfg.branch;folder.value=cfg.folder||''
  const settings=()=>({repo:repo.value.trim(),branch:branch.value.trim(),folder:folder.value})
@@ -489,10 +572,10 @@ function ghPublish(){
  if(!confirm($('#target').textContent+' をこの端末の内容（作品'+state.works.length+'件）で上書きして公開しますか？'))return
  lock(true);folder.disabled=true;notice.textContent='GitHubに送信中…'
  try{
- const sha=await updatePage(c,token,buildPublic(state))
+ const sha=await updatePage(c,token,state,text=>notice.textContent=text)
  ghSession={dest,token}
  try{localStorage.setItem(ghKey,dest)}catch{}
- display('更新完了','<div><h2>GitHubを更新しました</h2><p>Pages の反映まで少し時間がかかります。</p><a href="./index.html" target="_blank" rel="noopener">公開ページを見る</a><a id="history" target="_blank" rel="noopener">更新履歴を確認</a></div>')
+ display('更新完了','<div><h2>GitHubを更新しました</h2><p>Pages の反映後、メニューの「端末の容量を節約」で保存済み画像を軽量化できます。</p><a href="./index.html" target="_blank" rel="noopener">公開ページを見る</a><a id="history" target="_blank" rel="noopener">更新履歴を確認</a></div>')
  $('#history').href='https://github.com/'+c.repo+'/commit/'+sha
  }catch(err){ghSession=null;refresh();notice.textContent=err instanceof TypeError?'通信結果を確認できません。GitHubの更新履歴を確認してください。':err.message}
  finally{lock(false);folder.disabled=false}
@@ -514,7 +597,7 @@ async function start(){
  }
  $('#extra').after(button('プロフィールを編集',()=>edit()))
  $('#works h2').append(button('一覧を編集',editList),button('＋ 作品を追加',()=>edit(-1)))
- nav.append(button('GitHubに公開',ghPublish),button('公開版から読み込む',reloadPublic),button('公開用HTMLを書き出す',publishInfo),button('バックアップを保存',backup),button('バックアップを復元',restore))
+ nav.append(button('GitHubに公開',ghPublish),button('公開版から読み込む',reloadPublic),button('公開用HTMLを書き出す',publishInfo),button('端末の容量を節約',compact),button('バックアップを保存',backup),button('バックアップを復元',restore))
  render()
 }
 start()
