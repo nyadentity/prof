@@ -49,7 +49,7 @@ p{white-space:pre-wrap}main{overflow-wrap:anywhere}dialog::backdrop{backdrop-fil
 #filters button:hover,.action:hover,nav button:hover{background:#e9e9e9;border-color:#d5d5d5;color:#333}
 #rows{padding:8px 0}#rows section{display:flex;align-items:center;gap:5px;margin:8px 0}
 #rows input{margin:0;min-width:0;flex:1}#rows button{padding:9px;white-space:nowrap}
-article{position:relative}article .grip{position:absolute;top:7px;right:7px;width:38px;height:38px;display:grid;place-items:center;background:#fffffff2;color:#555;padding:8px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 1px 4px #0001}
+article{position:relative}#grid article{content-visibility:auto;contain-intrinsic-size:auto 200px}#grid article img:not([src]){color:transparent}article .grip{position:absolute;top:7px;right:7px;width:38px;height:38px;display:grid;place-items:center;background:#fffffff2;color:#555;padding:8px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 1px 4px #0001}
 article .grip:hover{background:white}article.moving{opacity:.3}article.drop{outline:3px solid #888;outline-offset:2px}
 article.ghost{position:fixed;top:0;left:0;pointer-events:none;z-index:50;opacity:.9;box-shadow:0 10px 30px #0002}
 figure.crop{width:min(180px,60vw);margin-bottom:6px}figure.crop canvas{display:block;border-radius:50%;width:100%;touch-action:none;cursor:move;background:#eee}
@@ -86,6 +86,29 @@ function button(text,fn,cls=''){
 }
 function display(title,html){
  panel.innerHTML=html;modal.setAttribute('aria-label',title);if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+let galleryObserver
+const gallerySources=new WeakMap()
+function resetGallery(){
+ if(galleryObserver)galleryObserver.disconnect()
+ if(typeof IntersectionObserver==='undefined')return
+ galleryObserver=new IntersectionObserver((entries,observer)=>{
+ if(observer!==galleryObserver)return
+ for(const entry of entries){
+ const img=entry.target
+ if(entry.isIntersecting){
+ if(!img.hasAttribute('src'))img.src=gallerySources.get(img)
+ }else if(img.hasAttribute('src'))img.removeAttribute('src')
+ }
+ },{rootMargin:'640px 0px'})
+}
+function preview(el,art){
+ if(Number.isInteger(art))return picture(el,art)
+ const img=new Image()
+ img.alt='';img.decoding='async'
+ if(galleryObserver){gallerySources.set(img,art);galleryObserver.observe(img)}
+ else{img.loading='lazy';img.src=art}
+ el.replaceChildren(img)
 }
 function picture(el,id){
  if(Number.isInteger(id))el.innerHTML=stock[id]
@@ -125,12 +148,12 @@ function render(type='すべて'){
  $('#listTitle').textContent=$('nav a:last-of-type').textContent=state.heading||'作品一覧'
  const kinds=['すべて',...categories(state)]
  filter=kinds.includes(type)?type:'すべて'
- $('#filters').replaceChildren();$('#grid').replaceChildren()
+ resetGallery();$('#filters').replaceChildren();$('#grid').replaceChildren()
  for(const t of kinds){
  const b=button(t==="すべて"?state.allName||t:t,()=>render(t));b.className='';b.setAttribute('aria-pressed',t===filter);$('#filters').append(b)}
  state.works.forEach(([title,kind,desc,art],i)=>{
  if(filter!=='すべて'&&kind!==filter)return
- const a=document.createElement('article'),b=button('',()=>detail(i));b.className='';picture(b,art)
+ const a=document.createElement('article'),b=button('',()=>detail(i));b.className='';preview(b,art)
  let label=document.createElement('b'),meta=document.createElement('small');label.textContent=title.trim()||"無題";meta.textContent=kind;label.append(meta);b.append(label);b.setAttribute('aria-label',label.textContent);a.append(b);$('#grid').append(a)})
  
  if(state.works.length&&!$('#grid').children.length)$('#grid').innerHTML='<small>このカテゴリにはまだ作品がありません。</small>';if(!state.works.length)$('#grid').innerHTML='<small>まだ作品はありません。</small>'
@@ -144,6 +167,6 @@ function detail(i){
 
 closeBtn.onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
- state={"news":"持病のため，イベントなど出れません．\n依頼‪ ✕‬　現在受けていません（個人的に親しい方のみ〇）．\nグッズ作りにハマっています．BOOTHを覗いてみてね","links":[["X　絵とか","https://x.com/nyadentity"],["note　詩とか","https://note.com/nyadentity"],["YouTube　曲とか","https://youtube.com/@nyadentity"],["BOOTH　通販","https://nyadentity.booth.pm/"],["マシュマロ　リクエストとか","https://marshmallow-qa.com/zrxf5w5u3i72x0d"]],"heading":"作品一覧","allName":"すべて","categories":["2026年","2025年","2024年","2023年","2022年"],"profile":["にゃ子","画家みたいな人","のんびり生きてます．\n絵はいのちの形跡．","images/8e699cd085a3d0214df8d021be946e585bbbd72c8df97a0a4a3fd93a63e8be12.png"],"works":[["","2022年","","images/127a01aa3240fa10df2d157c4c033b8bfa8ddd099250510baa1fbf6aaced6a6d.png"],["","2022年","","images/486cf2af07e517ae7c371eb8a733c8b0144857f8121d7d63464713a1aa67c6d6.png"],["","2023年","","images/0ea8f8b82055ae076d80030c0483c4b23fb880f482f8d6e763d97ad449a32b92.png"],["","2022年","","images/303d5a58ca3880dc481365236a3e92caadd3b5141d4b1c8477da8bc694723585.png"],["","2023年","","images/98d2ac4349dfb4ef273f1a4819ae1c41a19236fbdb078698cebfe110fb33679e.png"],["","2023年","","images/e4eedbb2a4d021f5bf9f926f4b3a421c5bac9dc156f58bf30d99a2b264a138cc.png"],["","2023年","","images/a78dc778745a60dc8ec9a69144874133064ff251471106969f5712306b8c6ae3.png"],["","2023年","","images/e2073a412fb4eb150c7d74206ff297b0aaa87cb4643f0df12a6886124e9151a0.png"],["","2023年","","images/999b72d07e262faa6e0acdba5a4facb5366e31aa955bdab08359a49965b945fa.png"],["","2023年","","images/931a268ffae4893209eb77883cc10f118dc80328492af59001ce6864504c3a6b.png"],["","2024年","","images/8bafe5fad830495933c6615947abefdb7dd95bb1044fe3c536d91af727d7f90d.png"],["","2024年","","images/0944593507369f0be28d32302973d636e65e60c9ebc66233b781d4a458c9b0cb.png"],["","2024年","","images/37987de6a87bb0b2b68a25268ea93b078e71b933c56a269c65068810fe997ae5.png"],["","2024年","","images/4741b676bf32911a4ea0c81c3d6685e0f17e74fc25bccb100313030f7d9190ad.png"],["","2024年","","images/4aea4bc41738247ddcb5ecdff8413099ee68c9b06edb3d2076c4ad5a7b75f4fb.png"],["","2024年","","images/826ab2616166a4dcee4a828820719800d9d2eb080f3d915d603f54a100ebbb82.png"],["","2024年","","images/78fb367e30ae1b91a1e3eb167d16d330b7cbb04574229ef2976a40cd9f8e5a05.png"],["","2024年","","images/f8b68bdf62525bb9f2248bc756bcb64b18431fe2f814ae22c02ea2503f885af0.png"],["","2025年","","images/c0618972a91225f0ebb1f016e7abca8b10c2f1e58350579997f2557db78d2cda.png"],["","2025年","","images/d6ed965b21f117b5abe5da52a6f80959de049fa4b8710c8ae5ede33291da368b.png"],["","2025年","","images/adc93c4369b5b7896dc351e85b441c6fb7b6d8cb1f42f485e3ba086fd09c4fbd.png"],["","2025年","","images/f1821ebd7be1e7d945c544f2b51dae3c5dbd7f4b63ee039dbe1d05e5c78d09d8.png"],["","2026年","","images/452ac0802183e0260fc1c90779992302276f6cf2593eb45a4acfeeda1c98808f.png"],["","2026年","","images/a8bed968de4d8cf95783fb93fbb271ddd95c6def662ad4fbc3f1aab1b126c9c1.png"],["","2026年","","images/16a2054448873175fd06fdeffe9d69846b39fbb88a7a3a905228f90c8393ba17.png"],["無題","2026年","","images/be2f32ed6a7308d98d99660c35f7ebe3873c91c5d9a9e8e3742510a6de91d797.png"],["無題","2026年","","images/f4a421e1e91ae686c19a68b82bfbdcc6c6287bbbc3befc398f629882f7963fdb.png"],["無題","2026年","","images/ebcf2e937c3161a63341660520785361ebf76b6da66a95085b4341c1a5a2a38b.png"],["無題","2026年","","images/1316985ed533e6d7cd15aac70f5c70925d40f06e6040da68a9a9971ac156f426.png"],["無題","2026年","","images/6a2b3657db415bfeedf135855f40acd6139eb1986f53c9e8bc294f7898e6eb87.png"],["無題","2026年","","images/b0f85243c2334b9fe543ff27fd2e5e03947e912b8b0ebded2e0c6c3feb62e134.png"],["綿・こおり","2026年","","images/65bc410bc87b208a44ff8c678e32b7160356e0d4c647eda018f59760e5b26042.png"],["無題","2026年","","images/f1d9d099f763806b8b35e59b5760b3fd34ce888fb154d48b5a1aea7547b581fb.png"],["無題","2026年","","images/6cdc2418a962b50fe04d34bc62195b336ccb3fbb5f82c707b4e96b6a0ea01c88.png"]]};
+ state={"news":"持病のため，イベントなど出れません．\n依頼‪ ✕‬　現在受けていません（個人的に親しい方のみ〇）．\nグッズ作りにハマっています．BOOTHを覗いてみてね","links":[["X　絵とか","https://x.com/nyadentity"],["note　詩とか","https://note.com/nyadentity"],["YouTube　曲とか","https://youtube.com/@nyadentity"],["BOOTH　通販","https://nyadentity.booth.pm/"],["マシュマロ　リクエストとか","https://marshmallow-qa.com/zrxf5w5u3i72x0d"]],"heading":"作品一覧","allName":"すべて","categories":["2026年","2025年","2024年","2023年","2022年"],"profile":["にゃ子","画家みたいな人","のんびり生きてます．\n絵はいのちの形跡．","images/8e699cd085a3d0214df8d021be946e585bbbd72c8df97a0a4a3fd93a63e8be12.png"],"works":[["","2022年","","images/60d13c3e56caf2071f7bb58f467412ed0cd9747d9f25e2b927cdfa846a8aaed5.png"],["","2022年","","images/394f01fa57b56fbecf0d859455bc9b3dd2702f7dd3f40fd0982de519e57bff2d.png"],["","2022年","","images/127a01aa3240fa10df2d157c4c033b8bfa8ddd099250510baa1fbf6aaced6a6d.png"],["","2022年","","images/486cf2af07e517ae7c371eb8a733c8b0144857f8121d7d63464713a1aa67c6d6.png"],["","2023年","","images/0ea8f8b82055ae076d80030c0483c4b23fb880f482f8d6e763d97ad449a32b92.png"],["","2022年","","images/303d5a58ca3880dc481365236a3e92caadd3b5141d4b1c8477da8bc694723585.png"],["","2023年","","images/98d2ac4349dfb4ef273f1a4819ae1c41a19236fbdb078698cebfe110fb33679e.png"],["","2023年","","images/e4eedbb2a4d021f5bf9f926f4b3a421c5bac9dc156f58bf30d99a2b264a138cc.png"],["","2023年","","images/a78dc778745a60dc8ec9a69144874133064ff251471106969f5712306b8c6ae3.png"],["","2023年","","images/e2073a412fb4eb150c7d74206ff297b0aaa87cb4643f0df12a6886124e9151a0.png"],["","2023年","","images/999b72d07e262faa6e0acdba5a4facb5366e31aa955bdab08359a49965b945fa.png"],["","2023年","","images/931a268ffae4893209eb77883cc10f118dc80328492af59001ce6864504c3a6b.png"],["","2024年","","images/8bafe5fad830495933c6615947abefdb7dd95bb1044fe3c536d91af727d7f90d.png"],["","2024年","","images/0944593507369f0be28d32302973d636e65e60c9ebc66233b781d4a458c9b0cb.png"],["","2024年","","images/37987de6a87bb0b2b68a25268ea93b078e71b933c56a269c65068810fe997ae5.png"],["","2024年","","images/4741b676bf32911a4ea0c81c3d6685e0f17e74fc25bccb100313030f7d9190ad.png"],["","2024年","","images/4aea4bc41738247ddcb5ecdff8413099ee68c9b06edb3d2076c4ad5a7b75f4fb.png"],["","2024年","","images/826ab2616166a4dcee4a828820719800d9d2eb080f3d915d603f54a100ebbb82.png"],["","2024年","","images/78fb367e30ae1b91a1e3eb167d16d330b7cbb04574229ef2976a40cd9f8e5a05.png"],["","2024年","","images/f8b68bdf62525bb9f2248bc756bcb64b18431fe2f814ae22c02ea2503f885af0.png"],["","2025年","","images/c0618972a91225f0ebb1f016e7abca8b10c2f1e58350579997f2557db78d2cda.png"],["","2025年","","images/d6ed965b21f117b5abe5da52a6f80959de049fa4b8710c8ae5ede33291da368b.png"],["","2025年","","images/adc93c4369b5b7896dc351e85b441c6fb7b6d8cb1f42f485e3ba086fd09c4fbd.png"],["","2025年","","images/f1821ebd7be1e7d945c544f2b51dae3c5dbd7f4b63ee039dbe1d05e5c78d09d8.png"],["","2026年","","images/452ac0802183e0260fc1c90779992302276f6cf2593eb45a4acfeeda1c98808f.png"],["","2026年","","images/a8bed968de4d8cf95783fb93fbb271ddd95c6def662ad4fbc3f1aab1b126c9c1.png"],["","2026年","","images/16a2054448873175fd06fdeffe9d69846b39fbb88a7a3a905228f90c8393ba17.png"],["無題","2026年","","images/be2f32ed6a7308d98d99660c35f7ebe3873c91c5d9a9e8e3742510a6de91d797.png"],["無題","2026年","","images/f4a421e1e91ae686c19a68b82bfbdcc6c6287bbbc3befc398f629882f7963fdb.png"],["無題","2026年","","images/ebcf2e937c3161a63341660520785361ebf76b6da66a95085b4341c1a5a2a38b.png"],["無題","2026年","","images/1316985ed533e6d7cd15aac70f5c70925d40f06e6040da68a9a9971ac156f426.png"],["無題","2026年","","images/6a2b3657db415bfeedf135855f40acd6139eb1986f53c9e8bc294f7898e6eb87.png"],["無題","2026年","","images/b0f85243c2334b9fe543ff27fd2e5e03947e912b8b0ebded2e0c6c3feb62e134.png"],["綿・こおり","2026年","","images/65bc410bc87b208a44ff8c678e32b7160356e0d4c647eda018f59760e5b26042.png"],["無題","2026年","","images/f1d9d099f763806b8b35e59b5760b3fd34ce888fb154d48b5a1aea7547b581fb.png"],["無題","2026年","","images/6cdc2418a962b50fe04d34bc62195b336ccb3fbb5f82c707b4e96b6a0ea01c88.png"]]};
 render()
 </script></html>
