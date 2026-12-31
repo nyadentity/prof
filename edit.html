@@ -279,15 +279,45 @@ function lock(v){busy=v;modal.querySelectorAll('button,input,textarea').forEach(
 modal.oncancel=e=>{if(busy)e.preventDefault()}
 modal.onclick=e=>{if(!busy&&e.target===modal&&!$('form'))modal.close()}
 closeBtn.onclick=()=>modal.close()
+async function accessDraft(next){
+ for(let attempt=0;attempt<2;attempt++){
+ let connection
+ try{
+ connection=await new Promise((resolve,reject)=>{
+ const req=indexedDB.open(key,1)
+ req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('data'))req.result.createObjectStore('data')}
+ req.onerror=()=>reject(req.error)
+ req.onsuccess=()=>resolve(req.result)
+ })
+ return await new Promise((resolve,reject)=>{
+ const write=next!==undefined
+ const tx=connection.transaction('data',write?'readwrite':'readonly')
+ let cause
+ tx.onabort=()=>reject(cause||tx.error||new DOMException('保存処理が中断されました','AbortError'))
+ const store=tx.objectStore('data')
+ const request=write?store.put(next,key):store.get(key)
+ request.onerror=()=>{cause=request.error}
+ tx.oncomplete=()=>resolve(request.result)
+ })
+ }catch(error){
+ if(attempt||!['InvalidStateError','AbortError'].includes(error?.name))throw error
+ }finally{connection?.close()}
+ }
+}
 async function commit(next,type){
  if(busy)return
  lock(true)
  try{
- if(db)await new Promise((ok,no)=>{let tx=db.transaction('data','readwrite');tx.oncomplete=ok;tx.onabort=no;tx.objectStore('data').put(next,key)})
+ if(db)await accessDraft(next)
  else localStorage.setItem(key,JSON.stringify(next))
- state=next;modal.close();render(type)
- }catch(e){alert('保存できませんでした。'+(e?.name||e?.target?.error?.name||'保存設定と空き容量を確認してください。'))}
- finally{lock(false)}
+ }catch(e){
+ const reason=e?.name||'Error'
+ const message=reason==='QuotaExceededError'?'保存容量が不足しています。':reason==='InvalidStateError'||reason==='AbortError'?'端末の保存先に再接続できませんでした。少し待ってからもう一度保存してください。':'端末の保存設定を確認してください。'
+ alert('端末に保存できませんでした。'+message+'（'+reason+'）')
+ return
+ }finally{lock(false)}
+ state=next
+ try{modal.close();render(type)}catch{alert('端末への保存は完了しました。表示を更新するためページを再読み込みしてください。')}
 }
 async function convert(file,profile){
  const url=URL.createObjectURL(file),img=new Image()
@@ -585,11 +615,12 @@ function ghPublish(){
 async function start(){
  let loaded=false
  try{
- db=await new Promise((ok,no)=>{const req=indexedDB.open(key,1);req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onsuccess=()=>ok(req.result);req.onerror=no})
- const stored=await new Promise((ok,no)=>{const req=db.transaction('data').objectStore('data').get(key);req.onsuccess=()=>ok(req.result);req.onerror=no})
+ db=typeof indexedDB!=="undefined"
+ if(!db)throw Error()
+ const stored=await accessDraft()
  if(stored){state=stored;loaded=true}
  }catch{
- if(db)return alert('保存内容を読み込めません。ページを再読み込みしてください。')
+ if(db){$('#grid').textContent='保存内容を読み込めません。サイトデータは消さずに、少し待ってから再読み込みしてください。';return}
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved){state=saved;loaded=true}}catch{alert('ブラウザの保存機能が利用できません。')}
  }
  if(!loaded&&location.protocol==='https:'){
