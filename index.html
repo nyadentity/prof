@@ -28,7 +28,7 @@ const items=[
 nav button{display:block;background:white;width:100%;text-align:left;padding:9px 24px;color:inherit}
 #about>div:last-child{min-width:0;flex:1}#about .action{margin-top:12px}
 #avatar img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-article img{display:block;width:100%;height:auto;object-fit:contain}
+article img,article button:not(.grip)>svg{display:block;width:100%;height:auto;aspect-ratio:400/260;object-fit:contain;background:#f8f8f8}
 dialog img{display:block;max-height:58vh;width:100%;object-fit:contain;background:#ffffff}
 dialog section button{position:static;width:auto;height:auto}
 dialog section{overflow-wrap:anywhere}
@@ -64,11 +64,18 @@ button.action,nav button,#filters button,#works h2 button,form h3,.zoom button{f
 #links>section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin:10px 0}
 #links input{margin:0;grid-column:1;min-width:0}
 #links button{grid-column:2;grid-row:1/3;align-self:center}
-form select{font:inherit;width:100%;padding:10px;border:1px solid #ddd;background:white;color:#333;border-radius:10px;margin-top:5px}
-form input,form textarea,form select{font-size:14px}
-@media(max-width:600px){form input,form textarea,form select{font-size:16px}#works h2{font-size:15px}#about p,article b,#extra a{font-size:12px}}
+form select{display:block;font:inherit;width:100%;padding:4px 9px;border:1px solid #ddd;background:white;color:#333;border-radius:10px;margin-top:5px}
+form select{font-size:12px;font-weight:400;line-height:1.4;height:32px}form input,form textarea{font-size:14px}
+@media(max-width:600px){form input,form textarea{font-size:16px}#works h2{font-size:15px}#about p,article b,#extra a{font-size:12px}}
 form h3{font-size:15px;margin:20px 0 4px}
 @media(max-width:440px){#works h2 button{font-size:13px;padding:7px 9px}form{padding:18px}}
+
+header nav{padding:6px 8px;background:#fff;border:1px solid #ebebeb;border-radius:14px;box-shadow:0 8px 28px #00000012,0 2px 5px #00000006;max-width:calc(100vw - 40px)}
+header nav a,header nav button.action{position:relative;display:flex;align-items:center;width:100%;min-height:44px;padding:9px 14px;font:inherit;font-size:13px;font-weight:400;letter-spacing:.02em;color:#404040;background:transparent;border:0;border-radius:8px;filter:none;overflow-wrap:anywhere}
+header nav a+button.action,header nav button.action:nth-last-of-type(2){margin-top:9px}
+header nav a+button.action::before,header nav button.action:nth-last-of-type(2)::before{content:"";position:absolute;top:-5px;left:14px;right:14px;height:1px;background:#ededed}
+@media(hover:hover){header nav a:hover,header nav button.action:hover{background:#f6f6f6;filter:none}}
+header nav a:active,header nav button.action:active{background:#efefef;filter:none}
 </style>
 <script>
 const key='folio.editor.v1', stock=[$('#avatar').innerHTML,...items.map(i=>i[3])]
@@ -124,14 +131,14 @@ function render(type='すべて'){
  state.works.forEach(([title,kind,desc,art],i)=>{
  if(filter!=='すべて'&&kind!==filter)return
  const a=document.createElement('article'),b=button('',()=>detail(i));b.className='';picture(b,art)
- let label=document.createElement('b'),meta=document.createElement('small');label.textContent=title;meta.textContent=kind;label.append(meta);if(title||kind)b.append(label);b.setAttribute('aria-label',title||kind||'作品 '+(i+1));a.append(b);$('#grid').append(a)})
+ let label=document.createElement('b'),meta=document.createElement('small');label.textContent=title.trim()||"無題";meta.textContent=kind;label.append(meta);b.append(label);b.setAttribute('aria-label',label.textContent);a.append(b);$('#grid').append(a)})
  
  if(state.works.length&&!$('#grid').children.length)$('#grid').innerHTML='<small>このカテゴリにはまだ作品がありません。</small>';if(!state.works.length)$('#grid').innerHTML='<small>まだ作品はありません。</small>'
 }
 function detail(i){
  const [title,kind,desc,art]=state.works[i]
- display(title||'作品','<section></section><div><small></small><h2></h2><p></p><aside></aside></div>')
- picture(panel.firstChild,art);$('dialog small').textContent=kind;$('dialog h2').textContent=title;$('dialog p').textContent=desc
+ display(title.trim()||'無題','<section></section><div><small></small><h2></h2><p></p><aside></aside></div>')
+ picture(panel.firstChild,art);$('dialog small').textContent=kind;$('dialog h2').textContent=title.trim()||'無題';$('dialog p').textContent=desc
 
 }
 
