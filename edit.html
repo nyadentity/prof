@@ -8,7 +8,7 @@ input[type=file]{font-size:14px;padding:8px 4px}
 article .grip{width:44px;height:44px;top:4px;right:4px;padding:11px}
 .grip,.crop canvas{-webkit-touch-callout:none;-webkit-user-select:none}
 }
-#backupOptions p{margin:16px 0 8px}#backupOptions button{width:100%;min-height:44px}#auth{margin-top:14px}#target{font-size:12px;overflow-wrap:anywhere;background:#f6f6f6;border-radius:8px;padding:10px}#notice{margin-top:8px;font-size:13px}#ghForm input,#ghForm select{font-size:16px}</style><title>にゃこ｜ポートフォリオ</title>
+#auth{margin-top:14px}#target{font-size:12px;overflow-wrap:anywhere;background:#f6f6f6;border-radius:8px;padding:10px}#notice{margin-top:8px;font-size:13px}#ghForm input,#ghForm select{font-size:16px}</style><title>にゃこ｜ポートフォリオ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#ffffff;color:#303030;font:16px/1.75 'Hiragino Kaku Gothic ProN',sans-serif}header{position:sticky;top:0;background:#ffffffef;backdrop-filter:blur(12px);border-bottom:1px solid #0001;z-index:2}header div,main{max-width:790px;margin:auto;padding:0 20px}header div{height:74px;display:flex;align-items:center;justify-content:space-between;position:relative;line-height:1.45;letter-spacing:.05em}small,footer{display:block;font-size:13px;color:#686868}button{background:none;border:none;cursor:pointer;font:inherit;color:inherit;padding:0}#menu,dialog button{font-size:23px;width:40px;height:40px}nav,dialog,article{background:white;border-radius:16px;border:1px solid #0001}nav{position:absolute;right:20px;top:60px;padding:8px;box-shadow:0 8px 24px #0002}a{display:block;padding:9px 24px;color:inherit;text-decoration:none;font-size:14px}a:hover,button:hover{background:#0000000c;border-radius:12px}section{scroll-margin-top:90px}#about{display:flex;align-items:center;gap:26px;padding:38px 4px}#avatar{width:112px;flex:none;border-radius:100%;overflow:hidden}svg{display:block;width:100%}h1,h2,p{margin:0}h1{font-size:24px}h1 span{font-size:14px;font-weight:400;color:#666666;margin-left:12px}p{margin-top:7px}h2{font-size:18px}#works{border-top:1px solid #0001;padding-top:23px}#filters{display:flex;gap:8px;margin:14px 0 20px;flex-wrap:wrap}#filters button{font-size:14px;background:white;border:1px solid #0001;border-radius:999px;padding:5px 12px}#filters [aria-pressed=true]{background:#545454;color:#ffffff;border-color:#545454;font-weight:bold}#grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{overflow:hidden}article button{width:100%;text-align:left;display:block}article svg{transition:.25s}article:hover svg{filter:brightness(1.045)}article b{display:block;padding:13px 16px 15px}article small{font-weight:400}footer{text-align:center;padding:36px 0}dialog{width:min(94%,540px);padding:0;color:inherit}dialog::backdrop{background:#22222277}dialog button{position:absolute;right:10px;top:10px;border-radius:50%;background:white}dialog div{padding:20px}
 @media(max-width:560px){#grid{gap:10px}article b{padding:10px;font-size:14px}#about{display:block;padding:24px 0}#avatar{width:75px;float:left;margin:0 16px 14px 0}h1 span{display:block;margin:0}#about p{clear:both}#filters button{padding:4px 8px}main{padding:0 15px}}
@@ -482,35 +482,22 @@ function edit(i){
  const works=state.works.slice();if(add)works.unshift(entry);else works[i]=entry
  commit({...state,works,categories:categories({...state,categories:categories(state),works})},r)}
 }
-function backup(){
- display('バックアップを保存','<div id="backupOptions"><h2>画像を含めて保存</h2><p>画質を保つ<br>保存済みの画像をそのまま圧縮します。</p><section></section><p>容量を優先<br>画像を長辺最大1600pxに縮小・再圧縮します。復元後の画質が下がる場合があります。</p><section></section><small>どちらも画像本体を含みます。公開済みの画像は取得に時間がかかる場合があります。</small></div>')
- const [normal,small]=$('#backupOptions').querySelectorAll('section')
- normal.append(button('画質を保って圧縮',()=>prepareArchive(false),'save'))
- small.append(button('容量を優先して圧縮',()=>prepareArchive(true)))
-}
-async function reduceImage(src){
- const img=new Image()
- img.src=src;await img.decode()
- const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight))
- canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale))
- try{
- const ctx=canvas.getContext('2d')
- ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,canvas.width,canvas.height)
- let result=canvas.toDataURL('image/webp',.82)
- if(result.startsWith('data:image/png')){
- const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data
- let opaque=true
- for(let i=3;i<pixels.length;i+=4)if(pixels[i]!==255){opaque=false;break}
- if(opaque){const jpeg=canvas.toDataURL('image/jpeg',.82);if(jpeg.length<result.length)result=jpeg}
- }
- return result.startsWith('data:image/')&&result.length<src.length?result:src
- }finally{canvas.width=canvas.height=0}
+function backup(){return prepareArchive()}
+function deadline(job,ms,signal){
+ return new Promise((ok,no)=>{
+ const finish=(fn,v)=>{clearTimeout(timer);signal?.removeEventListener('abort',cancel);fn(v)}
+ const cancel=()=>finish(no,new DOMException('中止','AbortError'))
+ const timer=setTimeout(()=>finish(no,new Error('時間切れ')),ms)
+ if(signal?.aborted)return cancel()
+ signal?.addEventListener('abort',cancel,{once:true})
+ job.then(v=>finish(ok,v),e=>finish(no,e))
+ })
 }
 function packImages(s){
  const assets=[],ids=new Map()
  const put=src=>{
  if(Number.isInteger(src))return src
- if(typeof src!=='string'||!/^data:image\/(webp|png|jpeg);base64,/i.test(src))throw Error('画像本体がありません')
+ if(typeof src!=='string'||!remoteImage(src)&&!/^data:image\/(webp|png|jpeg);base64,/i.test(src))throw Error('画像本体がありません')
  if(!ids.has(src)){ids.set(src,assets.length);assets.push(src)}
  return {asset:ids.get(src)}
  }
@@ -520,17 +507,32 @@ function packImages(s){
  delete draft.backupBase
  return {format:'folio-images-1',draft,assets}
 }
-async function archiveBlob(pack){
+async function archiveBlob(pack,signal,report=()=>{}){
+ const encoder=new TextEncoder(),count=pack.assets.length
+ let i=0
  const stream=new ReadableStream({
- start(c){
- const encoder=new TextEncoder()
- c.enqueue(encoder.encode('{"format":"folio-images-1","draft":'+JSON.stringify(pack.draft)+',"assets":['))
- },
- i:0,
- pull(c){
- if(this.i===pack.assets.length){c.enqueue(new Uint8Array([93,125]));c.close();return}
- const i=this.i++
- c.enqueue(new TextEncoder().encode((i?',':'')+JSON.stringify(pack.assets[i])))
+ start(c){c.enqueue(encoder.encode('{"format":"folio-images-1","draft":'+JSON.stringify(pack.draft)+',"assets":['))},
+ async pull(c){
+ if(signal?.aborted)throw new DOMException('中止','AbortError')
+ if(i===count){report('ファイルをまとめています',count,count);c.enqueue(new Uint8Array([93,125]));c.close();return}
+ let src=pack.assets[i]
+ if(typeof remoteImage==='function'&&remoteImage(src)){
+ report('画像を取得中',i+1,count)
+ const sub=new AbortController(),stop=()=>sub.abort()
+ signal?.addEventListener('abort',stop,{once:true})
+ try{src=await deadline(readImage(src,sub.signal,true),45000,signal)}
+ catch{throw Error((i+1)+' 枚目を取得できませんでした。公開ページと通信環境をご確認ください。')}
+ finally{stop();signal?.removeEventListener('abort',stop)}
+ }
+ report('画像を圧縮中',i+1,count)
+
+ if(signal?.aborted)throw new DOMException('中止','AbortError')
+ if(!/^data:image\/(webp|png|jpeg);base64,[a-zA-Z0-9+/=]+$/i.test(src))throw Error('画像データを確認してください。')
+ c.enqueue(encoder.encode(i?',"' : '"'))
+ for(let j=0;j<src.length;j+=65536)c.enqueue(encoder.encode(src.slice(j,j+65536)))
+ c.enqueue(new Uint8Array([34]))
+ i++
+ await new Promise(ok=>setTimeout(ok,12))
  }
  })
  return new Response(stream.pipeThrough(new CompressionStream('gzip'))).blob()
@@ -551,8 +553,8 @@ async function readArchive(file){
  if(draft.crop?.source)draft.crop.source=get(draft.crop.source)
  return draft
 }
-async function prepareArchive(small){
- display('圧縮中','<div><h2>バックアップを準備中</h2><p role="status"></p><progress style="width:100%;accent-color:#666"></progress><aside></aside></div>')
+async function prepareArchive(){
+ display('圧縮中','<div><h2>画質を保って圧縮中</h2><p role="status"></p><progress style="width:100%;accent-color:#666"></progress><aside></aside></div>')
  const msg=$('dialog p'),meter=$('dialog progress'),actions=$('aside'),controller=new AbortController()
  const stop=()=>controller.abort()
  modal.addEventListener('close',stop,{once:true})
@@ -560,45 +562,23 @@ async function prepareArchive(small){
  const active=()=>!controller.signal.aborted&&msg.isConnected
  function report(label,i,n){meter.max=n||1;meter.value=i;msg.textContent=label+' '+i+' / '+n}
  try{
- const draft={...state,profile:state.profile.slice(),works:state.works.map(w=>w.slice())}
- if(typeof fillImages==='function'){
- const groups=new Map()
- for(const row of [draft.profile,...draft.works]){
- const src=row[3]
- if(!remoteImage(src))continue
- if(!groups.has(src))groups.set(src,[])
- groups.get(src).push(row)
- }
- if(groups.size){
- report('画像を取得中',0,groups.size)
- await fillImages(groups,controller,(i,n)=>report('画像を取得中',i,n))
- }
- }
- if(!active())return
- const pack=packImages(draft)
- if(small)for(let i=0;i<pack.assets.length;i++){
- if(!active())return
- report('画像を圧縮中',i+1,pack.assets.length)
- pack.assets[i]=await reduceImage(pack.assets[i])
- }
- if(!active())return
- msg.textContent='ファイルをまとめています…';meter.removeAttribute('value')
- const blob=await archiveBlob(pack)
+ const pack=packImages(state)
+ const blob=await archiveBlob(pack,controller.signal,report)
  if(!active())return
  meter.remove();$('dialog h2').textContent='圧縮が完了しました'
- msg.textContent='作品 '+draft.works.length+' 件 ・ '+(blob.size/1048576).toFixed(2)+' MB'
- actions.replaceChildren(button('閉じる',()=>modal.close()),button('ファイルを保存',()=>saveBackup(blob,small),'save'))
+ msg.textContent='作品 '+pack.draft.works.length+' 件 ・ '+(blob.size/1048576).toFixed(2)+' MB'
+ actions.replaceChildren(button('閉じる',()=>modal.close()),button('ファイルを保存',()=>saveBackup(blob),'save'))
  modal.addEventListener('close',()=>actions.replaceChildren(),{once:true})
  }catch(e){
  if(!active())return
  stop();meter.remove();$('dialog h2').textContent='圧縮できませんでした'
- msg.textContent=typeof CompressionStream==='undefined'?'圧縮に対応した最新版のSafariでお試しください。':'画像の取得または圧縮ができませんでした。保存内容は変更していません。通信環境と空き容量を確認してください。'
- actions.replaceChildren(button('戻る',backup))
+ msg.textContent=typeof CompressionStream==='undefined'?'圧縮に対応した最新版のSafariでお試しください。':(e.message||'画像の取得または圧縮ができませんでした。')+' 保存内容は変更していません。'
+ actions.replaceChildren(button('閉じる',()=>modal.close()),button('再試行',backup))
  }finally{modal.removeEventListener('close',stop)}
 }
-async function saveBackup(blob,small){
+async function saveBackup(blob){
  const now=new Date(),pad=n=>String(n).padStart(2,'0')
- const name=(small?'portfolio-small-':'portfolio-')+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+'.json.gz'
+ const name='portfolio-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+'.json.gz'
  function download(){
  const url=URL.createObjectURL(blob),a=document.createElement('a')
  a.href=url;a.download=name;a.hidden=true;document.body.append(a);a.click();a.remove()
@@ -648,6 +628,33 @@ function buildPublic(state){
  const safe=JSON.stringify({news:typeof state.news==='string'?state.news:'',links:state.links||[],heading:state.heading,categories:state.categories,profile:state.profile.slice(0,4),works:state.works.map(w=>w.slice(0,4))}).replaceAll('<','\\u003c') 
  return template.replace('/*PAYLOAD*/',()=> 'state='+safe+';')
 }
+async function zipIndex(file,signal,report){
+ if(file.size>0xffffffff-256)throw Error('ファイルが大きすぎます。')
+ const table=new Uint32Array(256)
+ for(let i=0;i<256;i++){
+ let v=i
+ for(let b=0;b<8;b++)v=(v>>>1)^((v&1)?0xedb88320:0)
+ table[i]=v
+ }
+ let crc=0xffffffff
+ for(let i=0;i<file.size;i+=524288){
+ if(signal.aborted)return
+ const bytes=new Uint8Array(await file.slice(i,i+524288).arrayBuffer())
+ for(let j=0;j<bytes.length;j++)crc=(crc>>>8)^table[(crc^bytes[j])&255]
+ report(i+bytes.length,file.size)
+ }
+ crc=(crc^0xffffffff)>>>0
+ const name=new TextEncoder().encode('index.html'),now=new Date()
+ const time=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1)
+ const date=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate()
+ const fields=(...ns)=>new Uint8Array(ns.flatMap(n=>[n&255,(n>>>8)&255]))
+ const wide=n=>fields(n,n>>>16)
+ const common=new Blob([fields(20,0,0,time,date),wide(crc),wide(file.size),wide(file.size),fields(name.length,0)])
+ const local=new Blob([wide(0x04034b50),common,name])
+ const directory=new Blob([wide(0x02014b50),fields(20),common,fields(0,0,0),wide(0),wide(0),name])
+ const end=new Blob([wide(0x06054b50),fields(0,0,1,1),wide(directory.size),wide(local.size+file.size),fields(0)])
+ return new File([local,file,directory,end],'portfolio.zip',{type:'application/zip'})
+}
 async function publicFile(s,signal,progress){
  const base=buildPublic({...s,works:[]})
  const marker='"works":[]};\nrender()'
@@ -672,7 +679,7 @@ async function publicFile(s,signal,progress){
  return new File(chunks,'index.html',{type:'text/html;charset=utf-8'})
 }
 function publishInfo(){
- display('公開用HTMLを書き出す','<div><h2>公開用HTMLを書き出す</h2><p>保存済みのプロフィールと全作品を、画像込みの index.html にまとめます。編集用のファイルとは別の場所に保存してください。</p><aside></aside></div>')
+ display('公開用HTMLを書き出す','<div><h2>公開用HTMLを書き出す</h2><p>保存済みのプロフィールと全作品を、画像込みの index.html にまとめます。iPhoneではZIPでの保存がおすすめです。</p><aside></aside></div>')
  $('aside').append(button('閉じる',()=>modal.close()),button('書き出しを開始',downloadPublic,'save'))
 }
 function downloadPublic(){return portable()}
@@ -759,28 +766,36 @@ async function portable(){
  heading.textContent='HTMLを作成中';report(0,draft.works.length)
  const file=await publicFile(draft,controller.signal,report)
  if(!active())return
- const url=URL.createObjectURL(file.slice(0,file.size,'application/octet-stream'))
- const link=document.createElement('a')
- link.href=url;link.download='index.html';link.className='action save';link.textContent='ダウンロード'
- link.onclick=()=>{msg.textContent='「ファイル」のダウンロード先をご確認ください。保存が始まらない場合はリンクを長押ししてください。'}
- meter.remove();heading.textContent='index.html の準備ができました'
- msg.textContent='作品 '+draft.works.length+' 件 ・ '+(file.size/1048576).toFixed(2)+' MB'
- actions.replaceChildren(link)
- let share
- if(navigator.share&&navigator.canShare){
- try{for(const type of ['text/html','application/octet-stream']){
- const data={files:[new File([file],'index.html',{type})]}
- if(navigator.canShare(data)){share=data;break}
- }}catch{}
+ heading.textContent='ZIPを準備中'
+ const zip=await zipIndex(file,controller.signal,(n,total)=>{meter.max=total;meter.value=n;msg.textContent=Math.floor(100*n/total)+'%'})
+ if(!active())return
+ const urls=[]
+ function downloadLink(blob,label){
+ const link=document.createElement('a'),url=URL.createObjectURL(blob)
+ urls.push(url);link.href=url;link.download=blob.name;link.className='action';link.textContent=label
+ link.onclick=()=>{msg.textContent='「ファイル」アプリのダウンロード先をご確認ください。保存が始まらない場合はリンクを長押ししてください。'}
+ return link
  }
- if(share){
- const send=button('共有・ファイルに保存',async()=>{
- try{await navigator.share(share)}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「ダウンロード」をお試しください。'}
+ const link=downloadLink(zip,'ZIPをダウンロード')
+ link.className='action save'
+ meter.remove();heading.textContent='portfolio.zip の準備ができました'
+ msg.textContent='作品 '+draft.works.length+' 件 ・ '+(zip.size/1048576).toFixed(2)+' MB'
+ const tip=document.createElement('small')
+ tip.textContent='「ファイル」で portfolio.zip をタップして展開すると index.html が取り出せます。GitHubには展開した index.html を使います。'
+ actions.before(tip);actions.replaceChildren(link)
+ const data={files:[zip]}
+ try{
+ if(navigator.share&&navigator.canShare?.(data)){
+ const send=button('ZIPを共有・保存',async()=>{
+ try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')msg.textContent='共有できませんでした。「ZIPをダウンロード」をお試しください。'}
  },'save')
  actions.prepend(send);link.className='action'
  }
- actions.append(button('閉じる',cancel))
- modal.addEventListener('close',()=>{actions.replaceChildren();setTimeout(()=>URL.revokeObjectURL(url),60000)},{once:true})
+ }catch{}
+ const direct=downloadLink(file,'HTMLのみ保存')
+ actions.append(direct,button('閉じる',cancel))
+ modal.addEventListener('close',()=>{actions.replaceChildren();setTimeout(()=>urls.forEach(url=>URL.revokeObjectURL(url)),120000)},{once:true})
+
  }catch(e){
  if(!active())return
  controller.abort();meter.remove();heading.textContent='書き出しを中断しました'
