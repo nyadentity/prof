@@ -1,0 +1,106 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ポートフォリオ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ffffff;color:#303030;font:16px/1.75 'Hiragino Kaku Gothic ProN',sans-serif}header{position:sticky;top:0;background:#ffffffef;backdrop-filter:blur(12px);border-bottom:1px solid #0001;z-index:2}header div,main{max-width:790px;margin:auto;padding:0 20px}header div{height:74px;display:flex;align-items:center;justify-content:space-between;position:relative;line-height:1.45;letter-spacing:.05em}small,footer{display:block;font-size:13px;color:#686868}button{background:none;border:none;cursor:pointer;font:inherit;color:inherit;padding:0}#menu,dialog button{font-size:23px;width:40px;height:40px}nav,dialog,article{background:white;border-radius:16px;border:1px solid #0001}nav{position:absolute;right:20px;top:60px;padding:8px;box-shadow:0 8px 24px #0002}a{display:block;padding:9px 24px;color:inherit;text-decoration:none;font-size:14px}a:hover,button:hover{background:#0000000c;border-radius:12px}section{scroll-margin-top:90px}#about{display:flex;align-items:center;gap:26px;padding:38px 4px}#avatar{width:112px;flex:none;border-radius:100%;overflow:hidden}svg{display:block;width:100%}h1,h2,p{margin:0}h1{font-size:24px}h1 span{font-size:14px;font-weight:400;color:#666666;margin-left:12px}p{margin-top:7px}h2{font-size:18px}#works{border-top:1px solid #0001;padding-top:23px}#filters{display:flex;gap:8px;margin:14px 0 20px;flex-wrap:wrap}#filters button{font-size:14px;background:white;border:1px solid #0001;border-radius:30px;padding:6px 15px}#filters [aria-pressed=true]{background:#545454;color:#ffffff;border-color:#545454;font-weight:bold}#grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{overflow:hidden}article button{width:100%;text-align:left;display:block}article svg{transition:.25s}article:hover svg{filter:brightness(1.045)}article b{display:block;padding:13px 16px 15px}article small{font-weight:400}footer{text-align:center;padding:36px 0}dialog{width:min(94%,540px);padding:0;color:inherit}dialog::backdrop{background:#22222277}dialog button{position:absolute;right:10px;top:10px;border-radius:50%;background:white}dialog div{padding:20px}
+@media(max-width:560px){#grid{gap:10px}article b{padding:10px;font-size:14px}#about{display:block;padding:24px 0}#avatar{width:75px;float:left;margin:0 16px 14px 0}h1 span{display:block;margin:0}#about p{clear:both}#filters button{padding:5px 10px}main{padding:0 15px}}
+button:focus-visible,a:focus-visible,input:focus,textarea:focus{outline:2px solid #666;outline-offset:2px}nav{min-width:215px}nav button:hover,.action:hover{background:#ddd;color:#222}#filters button:hover{border-color:#666}dialog>button:hover{background:#eee}</style>
+<header><div><b>ポートフォリオ<small></small></b><button id="menu" aria-label="メニュー" aria-expanded="false">☰</button><nav hidden><a href="#about">自己紹介</a><a href="#works">作品一覧</a></nav></div></header>
+<main><section id="about" aria-label="自己紹介"><div id="avatar"></div><div><h1></h1><p></p></div></section>
+<section id="works"><h2><span id="listTitle">作品一覧</span></h2><div id="filters"></div><div id="grid"></div></section><footer></footer></main>
+<dialog><button aria-label="閉じる">×</button><section></section></dialog>
+<script>
+const $=s=>document.querySelector(s),nav=$('nav'),menu=$('#menu'),modal=$('dialog')
+function toggle(open){nav.hidden=!open;menu.setAttribute('aria-expanded',open)}
+document.onclick=e=>toggle(menu.contains(e.target)&&nav.hidden)
+document.onkeydown=e=>{if(e.key==='Escape')toggle(false)}
+const svg=(bg,art,w=400)=>'<svg viewBox="0 0 '+w+' 260" aria-hidden="true" style="background:'+bg+'">'+art+'</svg>'
+const cat='<g stroke="#453950" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path fill="#fffaf0" d="M43 130L49 57Q51 47 63 54L103 83Q130 78 157 83L199 52Q211 47 212 61L217 130Q241 214 130 214Q19 214 43 130Z"/><path d="M95 137v7m70-7v7M115 156q7 13 15 0q8 13 15 0M31 147l25 5m-24 19 24-5m148-14 25-5m-25 19 24 5" fill="none"/></g><g fill="#ffbdb7"><ellipse cx="80" cy="160" rx="12" ry="7"/><ellipse cx="180" cy="160" rx="12" ry="7"/></g>'
+$('#avatar').innerHTML=svg('#e6e6e6',cat,260)
+const stars=Array.from({length:32},(_,i)=>'<path transform="translate('+((i*137+23)%400)+' '+((i*i*13+28)%181)+') scale('+(i%4?.32:1)+')" fill="#fff6ca" d="M0-10Q1 0 8 0Q0 1 0 10Q-1 0-8 0Q0-1 0-10"/>').join('')
+const flower=Array.from({length:8},(_,i)=>'<ellipse cy="-38" rx="17" ry="33" transform="rotate('+45*i+')" fill="#fffbed"/>').join('')+'<circle r="22" fill="#ffbc54"/>'
+const items=[
+['月の帰り道','イラスト','細い月が出る頃、丘の上でひと休みする猫。空の紫を重ねて、夜が少しずつ近づく時間を描きました。',svg('#8886c6',stars+'<circle cx="272" cy="68" r="42" fill="#ffedb0"/><circle cx="288" cy="55" r="39" fill="#8886c6"/><path fill="#bcb2ed" d="M0 151Q80 123 200 184T400 138V260H0"/><path fill="#68659f" d="M0 225Q300 104 400 181V260H0"/><path fill="#393454" d="M0 204Q200 170 400 224V260H0"/><path fill="#393454" d="M135 210Q130 173 151 149L143 113L164 127H186L207 113L202 150Q224 174 218 210"/><path d="M195 204Q270 223 261 177" stroke="#393454" stroke-width="14" stroke-linecap="round" fill="none"/>')],
+['喫茶しろねこ','ロゴ','架空の喫茶店のロゴ。カップのふちから顔を出す白猫を、看板にもカップにも似合う太い線で描きました。',svg('#f8dfc5','<g transform="translate(135 5) scale(.5)">'+cat+'</g><g stroke="#453950" stroke-width="5" fill="#fffaf0"><circle cx="259" cy="127" r="20"/><path d="M140 100H260Q260 171 200 171T140 100Z"/></g><text x="200" y="208" text-anchor="middle" font-size="26" letter-spacing="5" font-weight="bold" fill="#453950">喫茶しろねこ</text><text x="200" y="231" text-anchor="middle" font-size="11" letter-spacing="4" fill="#453950">CAFE SHIRONEKO</text>')],
+['春のひと束','イラスト','少しずつ向きの違う花を束ねました。葉っぱの間からのぞくミント色も、絵の一部です。',svg('#b9e1d5','<path d="M200 270L114 96M194 270L275 123M205 270V62" stroke="#417f70" stroke-width="7"/><path fill="#478878" d="M198 245Q99 245 80 177Q169 172 198 245M210 252Q250 185 320 194Q294 248 210 252"/>'+['114 110','210 65','280 134'].map(x=>'<g transform="translate('+x+') scale(.83)">'+flower+'</g>').join(''))],
+['ねこの休日','アイコン','ひなたでのんびり過ごす猫のアイコン。小さく表示しても表情が伝わるように、目と口の間隔を調整しました。',svg('#edc3d1',stars+'<g transform="translate(70 0)">'+cat+'</g>')]]
+</script>
+<style>
+.action,nav button{font-size:14px;padding:7px 14px;border-radius:12px;background:#eeeeee;color:#404040;font-weight:600}
+nav button{display:block;background:white;width:100%;text-align:left;padding:9px 24px;color:inherit}
+#about>div:last-child{min-width:0;flex:1}#about .action{margin-top:12px}
+#avatar img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+article img{display:block;width:100%;aspect-ratio:400/260;object-fit:cover}
+dialog img{display:block;max-height:58vh;width:100%;object-fit:contain;background:#ffffff}
+dialog section button{position:static;width:auto;height:auto}
+dialog section{overflow-wrap:anywhere}
+form{padding:24px}form label{display:block;margin-top:13px;font-size:14px;font-weight:bold}
+input,textarea{display:block;margin-top:5px;border:1px solid #dddddd;border-radius:10px;padding:9px;font:16px/1.5 inherit;font-family:inherit;font-size:16px;color:inherit;width:100%;background:#ffffff}
+textarea{resize:vertical;line-height:1.6}form figure{margin:15px auto 0;width:150px}form figure img{max-height:130px}figure.round,figure.round img{width:86px;aspect-ratio:1;object-fit:cover;border-radius:100%;overflow:hidden}
+aside{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:20px}
+.action.save{background:#505050;color:white}.action.remove{background:#eeeeee;color:#333333}
+.action:hover{filter:brightness(.95)}.action:disabled{opacity:.5}
+p{white-space:pre-wrap}main{overflow-wrap:anywhere}dialog::backdrop{backdrop-filter:blur(3px)}body:has(dialog[open]){overflow:hidden}
+#works h2{display:flex;align-items:center;justify-content:space-between}
+#filters{overflow-wrap:anywhere}#grid>small{grid-column:1/-1;padding:30px 0;text-align:center}
+
+#works h2{gap:8px;flex-wrap:wrap}#listTitle{margin-right:auto}
+#filters [aria-pressed=true]{background:#efefef;color:#414141;border-color:#ddd}
+.action,.action.remove{background:#f5f5f5;color:#505050}
+.action.save{background:#eaeaea;color:#333}
+#filters button:hover,.action:hover,nav button:hover{background:#e9e9e9;border-color:#d5d5d5;color:#333}
+#rows{padding:8px 0}#rows section{display:flex;align-items:center;gap:5px;margin:8px 0}
+#rows input{margin:0;min-width:0;flex:1}#rows button{padding:9px;white-space:nowrap}
+article{position:relative}article .grip{position:absolute;top:7px;right:7px;width:38px;height:38px;display:grid;place-items:center;background:#fffffff2;color:#555;padding:8px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 1px 4px #0001}
+article .grip:hover{background:white}article.moving{opacity:.3}article.drop{outline:3px solid #888;outline-offset:2px}
+article.ghost{position:fixed;top:0;left:0;pointer-events:none;z-index:50;opacity:.9;box-shadow:0 10px 30px #0002}
+figure.crop{width:min(180px,60vw);margin-bottom:6px}figure.crop canvas{display:block;border-radius:50%;width:100%;touch-action:none;cursor:move;background:#eee}
+.zoom{text-align:center}.zoom label{display:flex;align-items:center;justify-content:center;gap:8px;margin:5px 0}.zoom input{width:55%;accent-color:#777;padding:0;margin:0}.zoom button{font-size:13px;padding:4px 10px}
+form h3{font-size:15px;margin:20px 0 4px}
+@media(max-width:440px){#works h2 button{font-size:13px;padding:7px 9px}form{padding:18px}}
+</style>
+<script>
+const key='folio.editor.v1', stock=[$('#avatar').innerHTML,...items.map(i=>i[3])]
+let state,filter='すべて',db, busy=false
+const panel=$('dialog section'),closeBtn=$('dialog button')
+function button(text,fn,cls=''){
+ const b=document.createElement('button');b.type='button';b.textContent=text;b.className='action '+cls;b.onclick=fn;return b
+}
+function display(title,html){
+ panel.innerHTML=html;modal.setAttribute('aria-label',title);if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+function picture(el,id){
+ if(Number.isInteger(id))el.innerHTML=stock[id]
+ else{const img=new Image();img.src=id;img.alt='';el.replaceChildren(img)}
+}
+function categories(s){return [...new Set([...(Array.isArray(s.categories)?s.categories:[]),...s.works.map(w=>w[1])].filter(k=>typeof k==='string'&&k&&k!=='すべて'))]}
+function render(type='すべて'){
+ const [name,role,bio,avatar]=state.profile
+ document.title=name+'｜ポートフォリオ'
+ picture($('#avatar'),avatar);$('h1').textContent=name
+ let span=document.createElement('span');span.textContent=role;$('h1').append(span);$('#about p').textContent=bio
+ $('header small').textContent=state.works.length+'件の作品'
+ $('footer').textContent=name+'　/　ポートフォリオ'
+ $('#listTitle').textContent=$('nav a:last-of-type').textContent=state.heading||'作品一覧'
+ const kinds=['すべて',...categories(state)]
+ filter=kinds.includes(type)?type:'すべて'
+ $('#filters').replaceChildren();$('#grid').replaceChildren()
+ for(const t of kinds){
+ const b=button(t==="すべて"?state.allName||t:t,()=>render(t));b.className='';b.setAttribute('aria-pressed',t===filter);$('#filters').append(b)}
+ state.works.forEach(([title,kind,desc,art],i)=>{
+ if(filter!=='すべて'&&kind!==filter)return
+ const a=document.createElement('article'),b=button('',()=>detail(i));b.className='';picture(b,art)
+ let label=document.createElement('b'),meta=document.createElement('small');label.textContent=title;meta.textContent=kind;label.append(meta);b.append(label);a.append(b);$('#grid').append(a)})
+ 
+ if(state.works.length&&!$('#grid').children.length)$('#grid').innerHTML='<small>このカテゴリにはまだ作品がありません。</small>';if(!state.works.length)$('#grid').innerHTML='<small>まだ作品はありません。</small>'
+}
+function detail(i){
+ const [title,kind,desc,art]=state.works[i]
+ display(title,'<section></section><div><small></small><h2></h2><p></p><aside></aside></div>')
+ picture(panel.firstChild,art);$('dialog small').textContent=kind;$('dialog h2').textContent=title;$('dialog p').textContent=desc
+
+}
+
+closeBtn.onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+ state={"profile":["にゃこ","イラスト・デザイン","こんにちは、にゃこです。猫と喫茶店と、夕暮れの空が好きです。\n日々の小さな楽しみを、絵やロゴにしています。",0],"works":[["月の帰り道","イラスト","細い月が出る頃、丘の上でひと休みする猫。空の紫を重ねて、夜が少しずつ近づく時間を描きました。",1],["喫茶しろねこ","ロゴ","架空の喫茶店のロゴ。カップのふちから顔を出す白猫を、看板にもカップにも似合う太い線で描きました。",2],["春のひと束","イラスト","少しずつ向きの違う花を束ねました。葉っぱの間からのぞくミント色も、絵の一部です。",3],["ねこの休日","アイコン","ひなたでのんびり過ごす猫のアイコン。小さく表示しても表情が伝わるように、目と口の間隔を調整しました。",4]]};
+render()
+</script></html>
