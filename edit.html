@@ -1051,6 +1051,25 @@ function backupMenu(){
  ['公開版から読み込む','今公開している内容を、この端末に取り込みます。',reloadPublic],
  ['公開用ファイルを書き出す（ZIP）','GitHub以外に置くときや、自分でアップロードするとき用です。',publishInfo]])
 }
+const appVersion='1.0'
+async function updateApp(){
+ display('最新版に更新','<div><h2>最新版に更新</h2><p role="status">確認しています…</p><aside></aside></div>')
+ const text=$('dialog p'),actions=$('aside')
+ const reload=()=>button('読み込み直す',()=>location.reload(),'save')
+ actions.append(button('閉じる',()=>modal.close()))
+ try{
+ // 端末に残った古い控えを使わず、公開先から取り直す
+ const r=await fetch(location.pathname,{cache:'reload',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(15000):undefined})
+ const latest=r.ok&&(await r.text()).match(/const appVersion='([\d.]+)'/)?.[1]
+ if(!text.isConnected||!modal.open)return
+ if(!latest)throw Error()
+ if(latest===appVersion){text.textContent='この編集画面は最新です（版 '+appVersion+'）。\nGitHubで差し替えた直後は、反映まで数分かかることがあります。';actions.append(reload());return}
+ text.textContent='版 '+latest+' に更新しています…';location.reload()
+ }catch{
+ if(!text.isConnected||!modal.open)return
+ text.textContent='最新版を確認できませんでした。通信環境を確認して、もう一度お試しください。今の編集画面はこのまま使えます。';actions.append(button('再試行',updateApp,'save'))
+ }
+}
 async function start(){
  let loaded=false
  try{
@@ -1067,7 +1086,7 @@ async function start(){
  }
  $('#extra').after(button('プロフィールを編集',()=>edit()))
  $('#works h2').append(button('一覧を編集',editList),button('まとめて追加',bulkAdd),button('＋ 作品を追加',()=>edit(-1)))
- nav.append(button('GitHubに公開',ghPublish),button('画像の容量を減らす',imageMenu),button('バックアップと復元',backupMenu))
+ nav.append(button('GitHubに公開',ghPublish),button('画像の容量を減らす',imageMenu),button('バックアップと復元',backupMenu),button('最新版に更新',updateApp))
  render()
 }
 start()
