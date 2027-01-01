@@ -1,177 +1,23 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ポートフォリオ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>にゃ子｜リンク集</title>
+<meta name="description" content="のんびり生きてます． 絵はいのちの形跡．"><meta property="og:title" content="にゃ子"><meta property="og:description" content="のんびり生きてます． 絵はいのちの形跡．">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#ffffff;color:#303030;font:16px/1.75 'Hiragino Kaku Gothic ProN',sans-serif}header{position:sticky;top:0;background:#ffffffef;backdrop-filter:blur(12px);border-bottom:1px solid #0001;z-index:2}header div,main{max-width:790px;margin:auto;padding:0 20px}header div{height:74px;display:flex;align-items:center;justify-content:space-between;position:relative;line-height:1.45;letter-spacing:.05em}small,footer{display:block;font-size:13px;color:#686868}button{background:none;border:none;cursor:pointer;font:inherit;color:inherit;padding:0}#menu,dialog button{font-size:23px;width:40px;height:40px}nav,dialog,article{background:white;border-radius:16px;border:1px solid #0001}nav{position:absolute;right:20px;top:60px;padding:8px;box-shadow:0 8px 24px #0002}a{display:block;padding:9px 24px;color:inherit;text-decoration:none;font-size:14px}a:hover,button:hover{background:#0000000c;border-radius:12px}section{scroll-margin-top:90px}#about{display:flex;align-items:center;gap:26px;padding:38px 4px}#avatar{width:112px;flex:none;border-radius:100%;overflow:hidden}svg{display:block;width:100%}h1,h2,p{margin:0}h1{font-size:24px}h1 span{font-size:14px;font-weight:400;color:#666666;margin-left:12px}p{margin-top:7px}h2{font-size:18px}#works{border-top:1px solid #0001;padding-top:23px}#filters{display:flex;gap:8px;margin:14px 0 20px;flex-wrap:wrap}#filters button{font-size:14px;background:white;border:1px solid #0001;border-radius:8px;padding:6px 15px}#filters [aria-pressed=true]{background:#545454;color:#ffffff;border-color:#545454;font-weight:bold}#grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{overflow:hidden}article button{width:100%;text-align:left;display:block}article svg{transition:.25s}article:hover svg{filter:brightness(1.045)}article b{display:block;padding:13px 16px 15px}article small{font-weight:400}footer{text-align:center;padding:36px 0}dialog{width:min(94%,540px);padding:0;color:inherit}dialog::backdrop{background:#22222277}dialog button{position:absolute;right:10px;top:10px;border-radius:50%;background:white}dialog div{padding:20px}
-@media(max-width:560px){#grid{gap:10px}article b{padding:10px;font-size:14px}#about{display:block;padding:24px 0}#avatar{width:75px;float:left;margin:0 16px 14px 0}h1 span{display:block;margin:0}#about p{clear:both}#filters button{padding:5px 10px}main{padding:0 15px}}
-button:focus-visible,a:focus-visible,input:focus,textarea:focus{outline:2px solid #666;outline-offset:2px}nav{min-width:215px}nav button:hover,.action:hover{background:#ddd;color:#222}#filters button:hover{border-color:#666}dialog>button:hover{background:#eee}</style>
-<header><div><b>ポートフォリオ<small></small></b><button id="menu" aria-label="メニュー" aria-expanded="false">☰</button><nav hidden><a href="#about">自己紹介</a><a href="#works">作品一覧</a></nav></div></header>
-<main><section id="about" aria-label="自己紹介"><div id="avatar"></div><div><h1></h1><p></p><section id="extra"></section></div></section>
-<section id="works"><h2><span id="listTitle">作品一覧</span></h2><div id="filters"></div><div id="grid"></div></section><footer></footer></main>
-<dialog><button aria-label="閉じる">×</button><section></section></dialog>
-<script>
-const $=s=>document.querySelector(s),nav=$('nav'),menu=$('#menu'),modal=$('dialog')
-function toggle(open){nav.hidden=!open;menu.setAttribute('aria-expanded',open)}
-document.onclick=e=>toggle(menu.contains(e.target)&&nav.hidden)
-document.onkeydown=e=>{if(e.key==='Escape')toggle(false)}
-const svg=(bg,art,w=400)=>'<svg viewBox="0 0 '+w+' 260" aria-hidden="true" style="background:'+bg+'">'+art+'</svg>'
-const cat='<g stroke="#453950" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path fill="#fffaf0" d="M43 130L49 57Q51 47 63 54L103 83Q130 78 157 83L199 52Q211 47 212 61L217 130Q241 214 130 214Q19 214 43 130Z"/><path d="M95 137v7m70-7v7M115 156q7 13 15 0q8 13 15 0M31 147l25 5m-24 19 24-5m148-14 25-5m-25 19 24 5" fill="none"/></g><g fill="#ffbdb7"><ellipse cx="80" cy="160" rx="12" ry="7"/><ellipse cx="180" cy="160" rx="12" ry="7"/></g>'
-$('#avatar').innerHTML=svg('#e6e6e6',cat,260)
-const stars=Array.from({length:32},(_,i)=>'<path transform="translate('+((i*137+23)%400)+' '+((i*i*13+28)%181)+') scale('+(i%4?.32:1)+')" fill="#fff6ca" d="M0-10Q1 0 8 0Q0 1 0 10Q-1 0-8 0Q0-1 0-10"/>').join('')
-const flower=Array.from({length:8},(_,i)=>'<ellipse cy="-38" rx="17" ry="33" transform="rotate('+45*i+')" fill="#fffbed"/>').join('')+'<circle r="22" fill="#ffbc54"/>'
-const items=[
-['月の帰り道','イラスト','細い月が出る頃、丘の上でひと休みする猫。空の紫を重ねて、夜が少しずつ近づく時間を描きました。',svg('#8886c6',stars+'<circle cx="272" cy="68" r="42" fill="#ffedb0"/><circle cx="288" cy="55" r="39" fill="#8886c6"/><path fill="#bcb2ed" d="M0 151Q80 123 200 184T400 138V260H0"/><path fill="#68659f" d="M0 225Q300 104 400 181V260H0"/><path fill="#393454" d="M0 204Q200 170 400 224V260H0"/><path fill="#393454" d="M135 210Q130 173 151 149L143 113L164 127H186L207 113L202 150Q224 174 218 210"/><path d="M195 204Q270 223 261 177" stroke="#393454" stroke-width="14" stroke-linecap="round" fill="none"/>')],
-['喫茶しろねこ','ロゴ','架空の喫茶店のロゴ。カップのふちから顔を出す白猫を、看板にもカップにも似合う太い線で描きました。',svg('#f8dfc5','<g transform="translate(135 5) scale(.5)">'+cat+'</g><g stroke="#453950" stroke-width="5" fill="#fffaf0"><circle cx="259" cy="127" r="20"/><path d="M140 100H260Q260 171 200 171T140 100Z"/></g><text x="200" y="208" text-anchor="middle" font-size="26" letter-spacing="5" font-weight="bold" fill="#453950">喫茶しろねこ</text><text x="200" y="231" text-anchor="middle" font-size="11" letter-spacing="4" fill="#453950">CAFE SHIRONEKO</text>')],
-['春のひと束','イラスト','少しずつ向きの違う花を束ねました。葉っぱの間からのぞくミント色も、絵の一部です。',svg('#b9e1d5','<path d="M200 270L114 96M194 270L275 123M205 270V62" stroke="#417f70" stroke-width="7"/><path fill="#478878" d="M198 245Q99 245 80 177Q169 172 198 245M210 252Q250 185 320 194Q294 248 210 252"/>'+['114 110','210 65','280 134'].map(x=>'<g transform="translate('+x+') scale(.83)">'+flower+'</g>').join(''))],
-['ねこの休日','アイコン','ひなたでのんびり過ごす猫のアイコン。小さく表示しても表情が伝わるように、目と口の間隔を調整しました。',svg('#edc3d1',stars+'<g transform="translate(70 0)">'+cat+'</g>')]]
-</script>
-<style>
-.action,nav button{font-size:14px;padding:7px 14px;border-radius:12px;background:#eeeeee;color:#404040;font-weight:600}
-nav button{display:block;background:white;width:100%;text-align:left;padding:9px 24px;color:inherit}
-#about>div:last-child{min-width:0;flex:1}#about .action{margin-top:12px}
-#avatar img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-article img,article button:not(.grip)>svg{display:block;width:100%;height:auto;aspect-ratio:400/260;object-fit:contain;background:#f8f8f8}
-dialog img{display:block;max-height:58vh;width:100%;object-fit:contain;background:#ffffff}
-dialog section button{position:static;width:auto;height:auto}
-dialog section{overflow-wrap:anywhere}
-form{padding:24px}form label{display:block;margin-top:13px;font-size:14px;font-weight:bold}
-input,textarea{display:block;margin-top:5px;border:1px solid #dddddd;border-radius:10px;padding:9px;font:16px/1.5 inherit;font-family:inherit;font-size:16px;color:inherit;width:100%;background:#ffffff}
-textarea{resize:vertical;line-height:1.6}form figure{margin:15px auto 0;width:150px}form figure img{max-height:130px}figure.round,figure.round img{width:86px;aspect-ratio:1;object-fit:cover;border-radius:100%;overflow:hidden}
-aside{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:20px}
-.action.save{background:#505050;color:white}.action.remove{background:#eeeeee;color:#333333}
-.action:hover{filter:brightness(.95)}.action:disabled{opacity:.5}
-p{white-space:pre-wrap}main{overflow-wrap:anywhere}dialog::backdrop{backdrop-filter:blur(3px)}body:has(dialog[open]){overflow:hidden}
-#works h2{display:flex;align-items:center;justify-content:space-between}
-#filters{overflow-wrap:anywhere}#grid>small{grid-column:1/-1;padding:30px 0;text-align:center}
-
-#works h2{gap:8px;flex-wrap:wrap}#listTitle{margin-right:auto}
-#filters [aria-pressed=true]{background:#efefef;color:#414141;border-color:#ddd}
-.action,.action.remove{background:#f5f5f5;color:#505050}
-.action.save{background:#eaeaea;color:#333}
-#filters button:hover,.action:hover,nav button:hover{background:#e9e9e9;border-color:#d5d5d5;color:#333}
-#rows{padding:8px 0}#rows section{display:flex;align-items:center;gap:5px;margin:8px 0}
-#rows input{margin:0;min-width:0;flex:1}#rows button{padding:9px;white-space:nowrap}
-article{position:relative}#grid article{content-visibility:auto;contain-intrinsic-size:auto 200px}#grid article img:not([src]){color:transparent}article .grip{position:absolute;top:7px;right:7px;width:38px;height:38px;display:grid;place-items:center;background:#fffffff2;color:#555;padding:8px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 1px 4px #0001}
-article .grip:hover{background:white}article.moving{opacity:.3}article.drop{outline:3px solid #888;outline-offset:2px}
-article.ghost{position:fixed;top:0;left:0;pointer-events:none;z-index:50;opacity:.9;box-shadow:0 10px 30px #0002}
-figure.crop{width:min(180px,60vw);margin-bottom:6px}figure.crop canvas{display:block;border-radius:50%;width:100%;touch-action:none;cursor:move;background:#eee}
-.zoom{text-align:center}.zoom label{display:flex;align-items:center;justify-content:center;gap:8px;margin:5px 0}.zoom input{width:55%;accent-color:#777;padding:0;margin:0}.zoom button{font-size:13px;padding:4px 10px}
-
-#grid{align-items:start}
-body{font-size:14px}header div{height:65px}h1{font-size:20px}h2{font-size:16px}h1 span,small,footer,article small{font-size:11px}
-article b,dialog p,#about p,form label,nav a{font-size:13px}
-button.action,nav button,#filters button,#works h2 button,form h3,.zoom button{font-size:12px}
-#extra h3{font-size:12px;color:#666;margin:14px 0 3px}
-#extra p{margin:0}#extra a{display:inline-block;padding:2px 0;margin-right:15px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-#links>section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin:10px 0}
-#links input{margin:0;grid-column:1;min-width:0}
-#links button{grid-column:2;grid-row:1/3;align-self:center}
-form select{display:block;font:inherit;width:100%;padding:4px 9px;border:1px solid #ddd;background:white;color:#333;border-radius:10px;margin-top:5px}
-form select{font-size:12px;font-weight:400;line-height:1.4;height:32px}form input,form textarea{font-size:14px}
-@media(max-width:600px){form input,form textarea{font-size:16px}#works h2{font-size:15px}#about p,article b,#extra a{font-size:12px}}
-form h3{font-size:15px;margin:20px 0 4px}
-@media(max-width:440px){#works h2 button{font-size:13px;padding:7px 9px}form{padding:18px}}
-
-header nav{padding:6px 8px;background:#fff;border:1px solid #ebebeb;border-radius:14px;box-shadow:0 8px 28px #00000012,0 2px 5px #00000006;max-width:calc(100vw - 40px)}
-header nav a,header nav button.action{position:relative;display:flex;align-items:center;width:100%;min-height:44px;padding:9px 14px;font:inherit;font-size:13px;font-weight:400;letter-spacing:.02em;color:#404040;background:transparent;border:0;border-radius:8px;filter:none;overflow-wrap:anywhere}
-header nav a+button.action,header nav button.action:nth-last-of-type(2){margin-top:9px}
-header nav a+button.action::before,header nav button.action:nth-last-of-type(2)::before{content:"";position:absolute;top:-5px;left:14px;right:14px;height:1px;background:#ededed}
-@media(hover:hover){header nav a:hover,header nav button.action:hover{background:#f6f6f6;filter:none}}
-header nav a:active,header nav button.action:active{background:#efefef;filter:none}
-</style>
-<script>
-const key='folio.editor.v1', stock=[$('#avatar').innerHTML,...items.map(i=>i[3])]
-let state,filter='',db, busy=false
-const panel=$('dialog section'),closeBtn=$('dialog button')
-function button(text,fn,cls=''){
- const b=document.createElement('button');b.type='button';b.textContent=text;b.className='action '+cls;b.onclick=fn;return b
-}
-function display(title,html){
- panel.innerHTML=html;modal.setAttribute('aria-label',title);if(!modal.open)modal.showModal();modal.scrollTop=0
-}
-let galleryObserver
-const gallerySources=new WeakMap()
-function resetGallery(){
- if(galleryObserver)galleryObserver.disconnect()
- if(typeof IntersectionObserver==='undefined')return
- galleryObserver=new IntersectionObserver((entries,observer)=>{
- if(observer!==galleryObserver)return
- for(const entry of entries){
- const img=entry.target
- if(entry.isIntersecting){
- if(!img.hasAttribute('src'))img.src=gallerySources.get(img)
- }else if(img.hasAttribute('src'))img.removeAttribute('src')
- }
- },{rootMargin:'640px 0px'})
-}
-function preview(el,art){
- if(Number.isInteger(art))return picture(el,art)
- const img=new Image()
- img.alt='';img.decoding='async'
- if(galleryObserver){gallerySources.set(img,art);galleryObserver.observe(img)}
- else{img.loading='lazy';img.src=art}
- el.replaceChildren(img)
-}
-function picture(el,id){
- if(Number.isInteger(id))el.innerHTML=stock[id]
- else{const img=new Image();img.src=id;img.alt='';el.replaceChildren(img)}
-}
-function categories(s){return [...new Set([...(Array.isArray(s.categories)?s.categories:[]),...s.works.map(w=>w[1])].filter(k=>typeof k==='string'&&k&&k!=='すべて'))]}
-function urlFor(value){
- try{
- const u=new URL(value)
- return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null
- }catch{return null}
-}
-function linkList(s){
- return Array.isArray(s.links)?s.links.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string'&&urlFor(x[1])):[]
-}
-function showInfo(){
- const area=$('#extra');area.replaceChildren()
- function heading(text){const h=document.createElement('h3');h.textContent=text;area.append(h)}
- if(typeof state.news==='string'&&state.news.trim()){
- heading('近況');const p=document.createElement('p');p.textContent=state.news;area.append(p)
- }
- const links=linkList(state)
- if(links.length){
- heading('リンク集')
- for(const [label,url] of links){
- const a=document.createElement('a');a.href=urlFor(url);a.target='_blank';a.rel='noopener noreferrer';a.textContent=label||new URL(url).hostname;area.append(a)
- }
- }
-}
-function groupWorks(s){
- for(const row of s.works)if(!row[1]?.trim()||row[1]==='すべて')row[1]='そのほか'
- return s
-}
-function render(type=''){
- groupWorks(state)
- const [name,role,bio,avatar]=state.profile
- document.title=name+'｜ポートフォリオ'
- picture($('#avatar'),avatar);$('h1').textContent=name
- let span=document.createElement('span');span.textContent=role;$('h1').append(span);$('#about p').textContent=bio;showInfo()
- $('header small').textContent=state.works.length+'件の作品'
- $('footer').textContent=name+'　/　ポートフォリオ'
- $('#listTitle').textContent=$('nav a:last-of-type').textContent=state.heading||'作品一覧'
- const kinds=categories(state)
- filter=kinds.includes(type)?type:(kinds.find(k=>state.works.some(w=>w[1]===k))||kinds[0]||'')
- resetGallery();$('#filters').replaceChildren();$('#grid').replaceChildren()
- for(const t of kinds){
- const b=button(t,()=>render(t));b.className='';b.setAttribute('aria-pressed',t===filter);$('#filters').append(b)}
- state.works.forEach(([title,kind,desc,art],i)=>{
- if(kind!==filter)return
- const a=document.createElement('article'),b=button('',()=>detail(i));b.className='';preview(b,art)
- let label=document.createElement('b'),meta=document.createElement('small');label.textContent=title.trim()||"無題";meta.textContent=kind;label.append(meta);b.append(label);b.setAttribute('aria-label',label.textContent);a.append(b);$('#grid').append(a)})
- 
- if(state.works.length&&!$('#grid').children.length)$('#grid').innerHTML='<small>このカテゴリにはまだ作品がありません。</small>';if(!state.works.length)$('#grid').innerHTML='<small>まだ作品はありません。</small>'
-}
-function detail(i){
- const [title,kind,desc,art]=state.works[i]
- display(title.trim()||'無題','<section></section><div><small></small><h2></h2><p></p><aside></aside></div>')
- picture(panel.firstChild,art);$('dialog small').textContent=kind;$('dialog h2').textContent=title.trim()||'無題';$('dialog p').textContent=desc
-
-}
-
-closeBtn.onclick=()=>modal.close()
-modal.onclick=e=>{if(e.target===modal)modal.close()}
- state={"news":"持病のため，イベントなど出れません．\n依頼‪ ✕‬　現在受けていません（個人的に親しい方のみ〇）．\nグッズ作りにハマっています．BOOTHを覗いてみてね","links":[["X　絵とか","https://x.com/nyadentity"],["note　詩とか","https://note.com/nyadentity"],["YouTube　曲とか","https://youtube.com/@nyadentity"],["BOOTH　通販","https://nyadentity.booth.pm/"],["マシュマロ　リクエストとか","https://marshmallow-qa.com/zrxf5w5u3i72x0d"]],"heading":"作品一覧","categories":["2026年","2025年","2024年","2023年","2022年","2021年","2020年","2019年","2018年","2017年"],"profile":["にゃ子","画家みたいな何か","のんびり生きてます．\n絵はいのちの形跡．","images/8e699cd085a3d0214df8d021be946e585bbbd72c8df97a0a4a3fd93a63e8be12.png"],"works":[["","2017年","","images/992663946eab23b755ccb5270202872aad6def92ae8e4f642d25370ae2c13aa6.png"],["","2017年","","images/2c53c6783cacb36bd75aa8c6ad265d850064f4a07b1225bd9ae6a6a6c04c2d23.png"],["","2018年","","images/b494303a2957e468e8357d236fa058d552d263c1b26f0878f08b45771e77d567.png"],["","2018年","","images/34143e546d22d48eb824383e4659008f99b6707f7e3a878bd5920f3c3fc380a4.png"],["","2019年","","images/2b882e9a487aeff94be6f3d1ad9f7c3701ac8e58f863a391c05b2933afb3a9d3.png"],["","2019年","","images/02e348f53f1fd7da28394ccf48c2fbb3f7d8e21d57d3795f152b01e265815a0b.png"],["","2019年","","images/552e126906e95e6e6f2b3b2ab937dcc91d1372f1480b638f6269df2bb674cc06.png"],["","2020年","","images/87bb8b2dd8ca97ebab27f86e2926747802495c4e5746aa52f3f03f1c0739ec95.png"],["","2020年","","images/e60963707cb6f54f1409c8ce0990c2680f4cdc1f344d89fc3bab5739fdc4910b.png"],["","2020年","","images/f2320f5e7e2c11a29a217f291b8d9391a102e125e2f0d4fd59b2e69ce12bc98c.png"],["","2020年","","images/1290fac1aaf4dc7c1dcbf5997ed736f456f52724f6c7804da5370862a3067f42.png"],["","2020年","","images/122ca4590ab6791c86c223576e818a167afa91c23ec0370b805dd97427c18f91.png"],["","2021年","","images/4b67cbf52845985460fe5612dc931d1966e2dcf5ff0571482d9d8099b6580150.png"],["","2021年","","images/b298f8082cce9e9ef1e89c572c0cf5a5cb530d38fcc1313cd0eedfc089f1d0b1.png"],["","2021年","","images/eb3f0ebab6bf5d743daa6a2046e5f620c2fc38ffb02b08e899a802c244c584f5.png"],["","2021年","","images/dd9849e7f4d42882d01db1f4df5664326901a51abf0159d5460d48293141cabd.png"],["","2021年","","images/3b9070f377fd81331721c3513413a95820a41e775ab35e94d1767820a3695405.png"],["","2021年","","images/726e1163d56574b23f112bb2c266583431865b72cd1fff4d724a347cec6fd6b7.png"],["","2021年","","images/7ae88ac58934c05e8dadc50f2ce6553a36051b8a2dd47096823d71390fae4048.png"],["","2021年","","images/212d5d45557d5f7acea64daf6c028c90437f7e4de952261dac123545a22eb8f4.png"],["","2021年","","images/340b0e5cfb16e566ed9ff3641e091de80a57cdb820b3a601d022b26b48812178.png"],["","2021年","","images/ff2597312d4447b145e752564323bc6d65f456a5e0ac452ca251206c6f5c9b2a.png"],["","2021年","","images/d71e8357041471013c00b656d3acf566a3d7093a0b2725fbe2e466a0805eae0f.png"],["","2021年","","images/b2628cfef4c9bd1c5a1f8242eada0b01b9612ed9132cf7a4d1b2c42df28b6708.png"],["","2021年","","images/c35a4bb83d448681b9bd6a9a972346e6d888eb21c32770aab85f355df211a150.png"],["","2021年","","images/62db4ad2dbf31538a9e886f81c59205e8209c81cf086a18b76c0ad53a31940e0.png"],["","2021年","","images/af1c160e71b11163e7fec470e38865b458f7d2a33eac8756339d2f3675075260.png"],["","2021年","","images/6e5c7125b665e27f977135ab45ef56d668ba4df2184bf557b051d3557c3a887b.png"],["","2021年","","images/44785ab49ab4fc4633738e4be52469607d5b59ce99490983efcf729564580953.png"],["","2022年","","images/cbe63597008b4f9ca647fa63ed255647cefd4d0805182225de00e686bd46bb80.png"],["","2022年","","images/fa31e000f987495159c1eab2bc481dd514e1732725e716de542b95805ae02dcd.png"],["","2022年","","images/60d13c3e56caf2071f7bb58f467412ed0cd9747d9f25e2b927cdfa846a8aaed5.png"],["","2022年","","images/394f01fa57b56fbecf0d859455bc9b3dd2702f7dd3f40fd0982de519e57bff2d.png"],["","2022年","","images/127a01aa3240fa10df2d157c4c033b8bfa8ddd099250510baa1fbf6aaced6a6d.png"],["","2022年","","images/486cf2af07e517ae7c371eb8a733c8b0144857f8121d7d63464713a1aa67c6d6.png"],["","2023年","","images/0ea8f8b82055ae076d80030c0483c4b23fb880f482f8d6e763d97ad449a32b92.png"],["","2022年","","images/303d5a58ca3880dc481365236a3e92caadd3b5141d4b1c8477da8bc694723585.png"],["","2023年","","images/98d2ac4349dfb4ef273f1a4819ae1c41a19236fbdb078698cebfe110fb33679e.png"],["","2023年","","images/e4eedbb2a4d021f5bf9f926f4b3a421c5bac9dc156f58bf30d99a2b264a138cc.png"],["","2023年","","images/a78dc778745a60dc8ec9a69144874133064ff251471106969f5712306b8c6ae3.png"],["","2023年","","images/e2073a412fb4eb150c7d74206ff297b0aaa87cb4643f0df12a6886124e9151a0.png"],["","2023年","","images/999b72d07e262faa6e0acdba5a4facb5366e31aa955bdab08359a49965b945fa.png"],["","2023年","","images/931a268ffae4893209eb77883cc10f118dc80328492af59001ce6864504c3a6b.png"],["","2024年","","images/8bafe5fad830495933c6615947abefdb7dd95bb1044fe3c536d91af727d7f90d.png"],["","2024年","","images/0944593507369f0be28d32302973d636e65e60c9ebc66233b781d4a458c9b0cb.png"],["","2024年","","images/37987de6a87bb0b2b68a25268ea93b078e71b933c56a269c65068810fe997ae5.png"],["","2024年","","images/4741b676bf32911a4ea0c81c3d6685e0f17e74fc25bccb100313030f7d9190ad.png"],["","2024年","","images/4aea4bc41738247ddcb5ecdff8413099ee68c9b06edb3d2076c4ad5a7b75f4fb.png"],["","2024年","","images/826ab2616166a4dcee4a828820719800d9d2eb080f3d915d603f54a100ebbb82.png"],["","2024年","","images/78fb367e30ae1b91a1e3eb167d16d330b7cbb04574229ef2976a40cd9f8e5a05.png"],["","2024年","","images/f8b68bdf62525bb9f2248bc756bcb64b18431fe2f814ae22c02ea2503f885af0.png"],["","2025年","","images/c0618972a91225f0ebb1f016e7abca8b10c2f1e58350579997f2557db78d2cda.png"],["","2025年","","images/d6ed965b21f117b5abe5da52a6f80959de049fa4b8710c8ae5ede33291da368b.png"],["","2025年","","images/adc93c4369b5b7896dc351e85b441c6fb7b6d8cb1f42f485e3ba086fd09c4fbd.png"],["","2025年","","images/f1821ebd7be1e7d945c544f2b51dae3c5dbd7f4b63ee039dbe1d05e5c78d09d8.png"],["","2026年","","images/452ac0802183e0260fc1c90779992302276f6cf2593eb45a4acfeeda1c98808f.png"],["","2026年","","images/a8bed968de4d8cf95783fb93fbb271ddd95c6def662ad4fbc3f1aab1b126c9c1.png"],["","2026年","","images/16a2054448873175fd06fdeffe9d69846b39fbb88a7a3a905228f90c8393ba17.png"],["無題","2026年","","images/be2f32ed6a7308d98d99660c35f7ebe3873c91c5d9a9e8e3742510a6de91d797.png"],["無題","2026年","","images/f4a421e1e91ae686c19a68b82bfbdcc6c6287bbbc3befc398f629882f7963fdb.png"],["無題","2026年","","images/ebcf2e937c3161a63341660520785361ebf76b6da66a95085b4341c1a5a2a38b.png"],["無題","2026年","","images/1316985ed533e6d7cd15aac70f5c70925d40f06e6040da68a9a9971ac156f426.png"],["無題","2026年","","images/6a2b3657db415bfeedf135855f40acd6139eb1986f53c9e8bc294f7898e6eb87.png"],["無題","2026年","","images/b0f85243c2334b9fe543ff27fd2e5e03947e912b8b0ebded2e0c6c3feb62e134.png"],["綿・こおり","2026年","","images/65bc410bc87b208a44ff8c678e32b7160356e0d4c647eda018f59760e5b26042.png"],["無題","2026年","","images/f1d9d099f763806b8b35e59b5760b3fd34ce888fb154d48b5a1aea7547b581fb.png"],["無題","2026年","","images/6cdc2418a962b50fe04d34bc62195b336ccb3fbb5f82c707b4e96b6a0ea01c88.png"]]};
-render()
-</script></html>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#303030;font:14px/1.75 'Hiragino Kaku Gothic ProN',sans-serif;overflow-wrap:anywhere}
+main{max-width:480px;margin:auto;padding:44px 20px 0}h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}img,svg{display:block;width:100%}
+.me{text-align:center}.avatar{width:104px;margin:0 auto 14px;border-radius:50%;overflow:hidden}.avatar img,.avatar svg{aspect-ratio:1;object-fit:cover}
+h1{font-size:20px;line-height:1.5}.role,small{font-size:12px;color:#666}.bio{text-wrap:balance;margin-top:10px;font-size:13px;white-space:pre-wrap}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid #666;outline-offset:2px}
+.works{display:block;margin-top:28px;border:1px solid #e4e4e4;border-radius:16px;overflow:hidden}
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.samples:empty{display:none}.samples img,.samples svg{aspect-ratio:1;object-fit:cover;background:#f8f8f8}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;padding:10px 16px}.row b{font-size:14px}.row small{text-align:right}
+section{margin-top:28px}h2{font-size:13px;color:#666;margin-bottom:8px}section p{font-size:13px;white-space:pre-wrap}
+li{margin-bottom:8px}li .row{border:1px solid #e4e4e4;border-radius:12px}
+.works:active,li .row:active{background:#f2f2f2}@media(hover:hover){.works:hover,li .row:hover{background:#f6f6f6}}
+footer{text-align:center;font-size:11px;color:#686868;padding:36px 0 calc(36px + env(safe-area-inset-bottom))}
+</style></head><body>
+<main><div class="me"><div class="avatar"><img src="images/8e699cd085a3d0214df8d021be946e585bbbd72c8df97a0a4a3fd93a63e8be12.png" alt=""></div><h1>にゃ子</h1><p class="role">画家みたいな何か</p><p class="bio">のんびり生きてます．
+絵はいのちの形跡．</p></div>
+<a class="works" href="works/index.html"><span class="samples"><span><img src="thumbs/992663946eab23b755ccb5270202872aad6def92ae8e4f642d25370ae2c13aa6.jpg" alt=""></span><span><img src="thumbs/0c29651a7e2a67ca27b8c2496bee1660d911d2a55ce3bd29b1ef47d49cd1b0dd.jpg" alt=""></span><span><img src="thumbs/180b00ac771ce4a83104e4faac6fd658addde2378388fa77417d6c083a827c93.jpg" alt=""></span></span><span class="row"><b>ポートフォリオを見る</b><small>全67点</small></span></a>
+<section><h2>リンク集</h2><ul><li><a class="row" href="https://x.com/nyadentity" target="_blank" rel="noopener noreferrer"><b>X　絵とか</b><small>x.com</small></a></li><li><a class="row" href="https://note.com/nyadentity" target="_blank" rel="noopener noreferrer"><b>note　詩とか</b><small>note.com</small></a></li><li><a class="row" href="https://youtube.com/@nyadentity" target="_blank" rel="noopener noreferrer"><b>YouTube　曲とか</b><small>youtube.com</small></a></li><li><a class="row" href="https://nyadentity.booth.pm/" target="_blank" rel="noopener noreferrer"><b>BOOTH　通販</b><small>nyadentity.booth.pm</small></a></li><li><a class="row" href="https://marshmallow-qa.com/zrxf5w5u3i72x0d" target="_blank" rel="noopener noreferrer"><b>マシュマロ　リクエストとか</b><small>marshmallow-qa.com</small></a></li></ul></section><section><h2>近況</h2><p>持病のため，イベントなど出れません．
+依頼‪ ✕‬　現在受けていません（個人的に親しい方のみ〇）．
+グッズ作りにハマっています．BOOTHを覗いてみてね</p></section>
+</main><footer>にゃ子</footer></body></html>
